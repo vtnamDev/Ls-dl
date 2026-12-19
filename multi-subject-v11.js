@@ -174,9 +174,9 @@ tfBank.push(...tfData);shortBank.push(...shortData);
 const activeLessons=new Set(['h3','h7','h8','h9','h11','g2','g3','g4','g5','g6','g7'].concat(lessonAdd.map(x=>x.id)));
 
 const moreMCQ=[
-["d3-04","d3","Một mục tiêu cá nhân được xem là rõ ràng khi nào?",["Nêu kết quả cụ thể, thời hạn và cách kiểm tra tiến độ","Chỉ nói muốn cố gắng hơn trong tương lai","Không xác định thời điểm cần hoàn thành","Phụ thuộc hoàn toàn vào quyết định của người khác"],0,"Mục tiêu rõ ràng cần cụ thể và có thể theo dõi."],
-["d3-05","d3","Khi nguồn nước ở địa phương bị ô nhiễm, hành động nào phù hợp với trách nhiệm công dân?",["Không xả rác, báo cơ quan có trách nhiệm và tham gia bảo vệ nguồn nước","Tiếp tục xả thải vì một cá nhân không thể thay đổi","Che giấu hành vi gây ô nhiễm để tránh rắc rối","Khai thác nước ngầm tùy ý để thay thế nguồn nước"],0,"Bảo vệ môi trường cần hành động cá nhân và phối hợp cộng đồng."],
-["d3-06","d3","Một kế hoạch học tập bị chậm tiến độ. Cách xử lí hợp lí nhất là gì?",["Xem nguyên nhân, điều chỉnh thời gian và tiếp tục theo dõi","Bỏ mục tiêu ngay vì kế hoạch đã không hoàn hảo","Che giấu kết quả và không thay đổi cách làm","Đổ lỗi cho người khác rồi dừng thực hiện"],0,"Theo dõi và điều chỉnh giúp mục tiêu thực tế, khả thi hơn."]
+["d3-05","d3","Một mục tiêu cá nhân được xem là rõ ràng khi nào?",["Nêu kết quả cụ thể, thời hạn và cách kiểm tra tiến độ","Chỉ nói muốn cố gắng hơn trong tương lai","Không xác định thời điểm cần hoàn thành","Phụ thuộc hoàn toàn vào quyết định của người khác"],0,"Mục tiêu rõ ràng cần cụ thể và có thể theo dõi."],
+["d3-06","d3","Khi nguồn nước ở địa phương bị ô nhiễm, hành động nào phù hợp với trách nhiệm công dân?",["Không xả rác, báo cơ quan có trách nhiệm và tham gia bảo vệ nguồn nước","Tiếp tục xả thải vì một cá nhân không thể thay đổi","Che giấu hành vi gây ô nhiễm để tránh rắc rối","Khai thác nước ngầm tùy ý để thay thế nguồn nước"],0,"Bảo vệ môi trường cần hành động cá nhân và phối hợp cộng đồng."],
+["d3-07","d3","Một kế hoạch học tập bị chậm tiến độ. Cách xử lí hợp lí nhất là gì?",["Xem nguyên nhân, điều chỉnh thời gian và tiếp tục theo dõi","Bỏ mục tiêu ngay vì kế hoạch đã không hoàn hảo","Che giấu kết quả và không thay đổi cách làm","Đổ lỗi cho người khác rồi dừng thực hiện"],0,"Theo dõi và điều chỉnh giúp mục tiêu thực tế, khả thi hơn."]
 ];
 moreMCQ.forEach(function(item){const q=Q(item[0],item[1],item[2],item[3],item[4],item[5],'advanced');q.sub='civics';bank.push(q);});
 const moreTF=[
