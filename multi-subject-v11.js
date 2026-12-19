@@ -228,7 +228,9 @@ function pickScoped(list,count,scope,level){
 }
 function countsFor(total){if(total===20)return{mcq:14,tf:4,short:2};if(total===40)return{mcq:32,tf:5,short:3};if(total===60)return{mcq:50,tf:7,short:3};if(total===80)return{mcq:68,tf:8,short:4};if(total===100)return{mcq:85,tf:10,short:5};return{mcq:14,tf:4,short:2};}
 function updateFormatOptions(){
- const scope=$('scopeSelect').value,format=$('formatSelect').value,p=poolsFor(scope),a={mcq:p.mcq.length,tf:p.tf.length,short:p.short.length};let opts=[];
+ const scope=$('scopeSelect').value;
+ if(scope!=='literature'&&$('formatSelect').value==='literature-paper')$('formatSelect').value='mixed';
+ const format=$('formatSelect').value,p=poolsFor(scope),a={mcq:p.mcq.length,tf:p.tf.length,short:p.short.length};let opts=[];
  if(format==='mixed')opts=[20,40,60,80,100].filter(n=>a.mcq+a.tf+a.short>=n);
  if(format==='mcq')opts=[10,14,20,30,40,60,80,100].filter(n=>a.mcq>=n);
  if(format==='tf')opts=[2,4,6,8,10,12,16,20].filter(n=>a.tf>=n);
