@@ -203,19 +203,21 @@ tfBank.push(...moreTF);
 
 function subjectName(id){const s=catalog.find(x=>x.id===id);return s?s.name:'Tổng hợp';}
 function lessonName(id){const l=lessons.find(x=>x.id===id);if(!l)return 'Tổng hợp';return (l.part||subjectName(l.sub))+' · '+(l.n?'Mạch '+l.n+' · ':'')+l.title;}
-function buildLesson(item){const title=item.title.length>78?item.title.slice(0,75)+'…':item.title;return '<div class="lesson-row" onclick="openLesson(\\''+item.id+'\\')"><div class="lesson-no">'+String(item.n).padStart(2,'0')+'</div><div class="lesson-name" title="'+item.title+'">'+title+'</div><button aria-label="Luyện '+item.title+'">LUYỆN ↗</button></div>';}
+function buildLesson(item){const title=item.title.length>78?item.title.slice(0,75)+'…':item.title;return '<div class="lesson-row" data-lesson="'+item.id+'"><div class="lesson-no">'+String(item.n).padStart(2,'0')+'</div><div class="lesson-name" title="'+item.title+'">'+title+'</div><button type="button" aria-label="Luyện '+item.title+'">LUYỆN ↗</button></div>';}
 function renderCatalog(){
  const active=catalog.filter(x=>x.outline);
  $('subjectLibraryGrid').innerHTML=catalog.map(function(s){
   const n=lessons.filter(x=>x.sub===s.id).length;
   const badge=s.outline?'<span class="subject-status">CÓ ĐỀ CƯƠNG</span>':'<span class="subject-status pending">CHỜ ĐỀ CƯƠNG</span>';
-  const start=s.outline?'<button class="subject-start" onclick="openSetup(\\''+s.id+'\\')">BẮT ĐẦU ÔN ↗</button>':'<button class="subject-start" disabled>CHƯA MỞ ĐỀ THI</button>';
+  const start=s.outline?'<button type="button" class="subject-start" data-start-subject="'+s.id+'">BẮT ĐẦU ÔN ↗</button>':'<button class="subject-start" disabled>CHƯA MỞ ĐỀ THI</button>';
   return '<article class="subject-card"><div class="subject-card-top"><div class="subject-code">'+s.abbr+'</div>'+badge+'</div><h3>'+s.name+'</h3><p>'+s.detail+'</p><div class="subject-book">SGK: '+s.book+(n?' · '+n+' mạch':'')+'</div><div class="subject-card-actions">'+start+'<a class="subject-reader" href="'+s.url+'" target="_blank" rel="noopener">MỞ SGK SỐ ↗</a></div></article>';
  }).join('');
  $('syllabusTabs').innerHTML='<button class="subject-tab active" data-tab="all">TẤT CẢ</button>'+active.map(x=>'<button class="subject-tab" data-tab="'+x.id+'">'+x.name.toUpperCase()+'</button>').join('');
  $('lessonGroups').innerHTML=active.map(function(s){const rows=lessons.filter(x=>x.sub===s.id);return rows.length?'<div class="lesson-group" data-subject="'+s.id+'"><h3>'+s.name.toUpperCase()+' / '+rows.length+' MẠCH</h3>'+rows.map(buildLesson).join('')+'</div>':'';}).join('');
  $('lessonSelect').innerHTML='<option value="">Chọn mạch kiến thức</option>'+lessons.map(x=>'<option value="'+x.id+'">'+lessonName(x.id)+'</option>').join('');
  document.querySelectorAll('.subject-tab').forEach(button=>button.addEventListener('click',function(){document.querySelectorAll('.subject-tab').forEach(x=>x.classList.remove('active'));button.classList.add('active');document.querySelectorAll('.lesson-group').forEach(g=>g.classList.toggle('hidden',button.dataset.tab!=='all'&&g.dataset.subject!==button.dataset.tab));}));
+ document.querySelectorAll('[data-start-subject]').forEach(button=>button.addEventListener('click',()=>openSetup(button.dataset.startSubject)));
+ document.querySelectorAll('[data-lesson]').forEach(row=>row.addEventListener('click',()=>openLesson(row.dataset.lesson)));
  $('statQuestions').textContent=bank.length;
 }
 function poolsFor(scope){const pools={mcq:bank.filter(q=>activeLessons.has(q.lesson)),tf:tfBank.filter(q=>activeLessons.has(q.lesson)),short:shortBank.filter(q=>activeLessons.has(q.lesson))};if(scope!=='all')Object.keys(pools).forEach(k=>pools[k]=pools[k].filter(q=>q.sub===scope));return pools;}
@@ -245,7 +247,7 @@ function openSetup(mode,lessonId){
  setupMode=mode;presetLesson=lessonId||null;$('setupOverlay').classList.add('show');$('lessonField').style.display=mode==='lesson'?'grid':'none';
  const subject=catalog.find(x=>x.id===mode&&x.outline);$('scopeSelect').value=subject?subject.id:'all';
  if(mode==='lesson'&&lessonId){const l=lessons.find(x=>x.id===lessonId);$('lessonSelect').value=lessonId;$('scopeSelect').value=l?l.sub:'all';}
- $('formatSelect').value=$('scopeSelect').value==='literature'?'literature-paper':'mixed';
+ $('formatSelect').value=(mode!=='lesson'&&$('scopeSelect').value==='literature')?'literature-paper':'mixed';
  $('setupTitle').textContent=mode==='lesson'?'Luyện tập theo mạch kiến thức.':subject?'Ôn tập môn '+subject.name+'.':mode==='random'?'Tạo đề ngẫu nhiên.':'Thi thử học kì I · 8 môn.';
  $('timeSelect').value=mode==='lesson'?'15':$('scopeSelect').value==='literature'?'90':subject?'30':'60';
  updateFormatOptions();updateSetupSummary();
