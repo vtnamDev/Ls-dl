@@ -363,7 +363,7 @@ button:active,a:active{filter:brightness(.97)}
   <div class="dialog-actions"><button class="btn-quiet" onclick="closeSetup()">QUAY LẠI</button><button class="btn-dark" onclick="startExam()">TẠO ĐỀ & VÀO THI ↗</button></div>
  </div>
 </div>
-<input id="localMusicFile" type="file" accept="audio/mpeg,.mp3,audio/*" hidden onchange="loadLocalMusic(event)"><audio id="localMusic" loop preload="none"></audio>
+<input id="localMusicFile" type="file" accept="audio/mpeg,.mp3,audio/*" hidden onchange="loadLocalMusic(event)"><audio id="localMusic" src="/assets/audio/study-theme.mp3" autoplay loop playsinline preload="auto"></audio>
 
 <div class="exam-app" id="examApp">
  <header class="exam-top"><div class="exam-brand"><div class="exam-mark">M</div><div><strong>STUDY ATELIER</strong><small>PHÒNG THI CUỐI HỌC KỲ I</small></div></div><div class="exam-top-center" id="examCode">MÃ ĐỀ · SA-0801</div><div class="exam-top-right"><button class="fullscreen-btn" onclick="toggleFullscreen()">TOÀN MÀN HÌNH</button><div class="timer" id="timer">60:00</div><button class="exit-exam" onclick="askExit()">THOÁT</button></div></header>
@@ -936,5 +936,39 @@ if(canvas){
  };
 })();
 </script>
+
+<script id="atelier-autoplay-policy">
+(()=>{
+ const audio=document.getElementById('localMusic');
+ const status=document.getElementById('atelierPlayerStatus');
+ if(!audio)return;
+ let startedByGesture=false;
+ const setStatus=t=>{if(status)status.textContent=t;};
+ const started=()=>{setStatus('ĐANG PHÁT · NHẠC NỀN STUDY ATELIER');const p=document.getElementById('atelierPlayer');if(p)p.classList.add('is-playing');};
+ audio.volume=0.55;
+ audio.addEventListener('play',started);
+ audio.addEventListener('error',()=>setStatus('Chưa tìm thấy tệp nhạc trên máy chủ. Cần thêm study-theme.mp3 vào repository.'));
+ function unlock(e){
+  if(startedByGesture)return;
+  const target=e.target;
+  if(target&&target.closest&&target.closest('#musicToggle,.sound-pill,#atelierPlayer'))return;
+  startedByGesture=true;
+  audio.play().then(started).catch(()=>{startedByGesture=false;setStatus('Chạm nút MUSIC để bật nhạc.');});
+  document.removeEventListener('pointerdown',unlock,true);
+  document.removeEventListener('keydown',unlock,true);
+ }
+ function attemptAutoplay(){
+  audio.play().then(started).catch(()=>{
+   setStatus('Chrome có thể chặn tự phát. Chạm một lần vào trang để bật nhạc.');
+   document.addEventListener('pointerdown',unlock,true);
+   document.addEventListener('keydown',unlock,true);
+  });
+ }
+ if(document.readyState==='complete'||document.readyState==='interactive')attemptAutoplay();
+ else document.addEventListener('DOMContentLoaded',attemptAutoplay,{once:true});
+ window.addEventListener('pageshow',()=>{if(audio.paused&&!startedByGesture)attemptAutoplay();});
+})();
+</script>
+
 </body>
 </html>
