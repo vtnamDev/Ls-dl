@@ -956,7 +956,7 @@ if(canvas){
   // Audible autoplay is attempted immediately; Android Chrome may defer sound until the first real gesture.
   startMusic(false);
  }
- const unlock=()=>{if(!unlocked){unlocked=true;if(preferredPlay&&!userPaused)startMusic(true);}};
+ const unlock=e=>{if(e?.target?.closest('#musicToggle,#loungeMusicButton,#atelierPlayMusic'))return;if(!unlocked){unlocked=true;if(preferredPlay&&!userPaused)startMusic(true);}};
  document.addEventListener('pointerdown',unlock,{capture:true,passive:true});
  document.addEventListener('keydown',unlock,{capture:true});
  document.addEventListener('visibilitychange',()=>{if(!document.hidden&&preferredPlay&&!userPaused&&audio?.paused)startMusic(false);});
