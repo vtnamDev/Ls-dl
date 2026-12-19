@@ -258,6 +258,38 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
  .anime-art-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;}
 }
 </style>
+<style id="atelier-player-cta">
+#atelierPlayer .atelier-player-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:16px}
+#atelierPlayer .atelier-player-launch{
+ grid-column:1/-1;width:100%;min-height:78px;padding:14px 18px;
+ display:flex;align-items:center;justify-content:flex-start;gap:15px;
+ border:1px solid #315d48;border-radius:19px;
+ background:linear-gradient(135deg,#1d4537 0%,#315d48 58%,#55785d 100%);
+ color:#fbfaf2;box-shadow:0 11px 23px rgba(34,69,52,.18),inset 0 1px 0 rgba(255,255,255,.16);
+ text-align:left;letter-spacing:normal;transition:transform .18s ease,box-shadow .18s ease,filter .18s ease;
+ -webkit-tap-highlight-color:transparent;touch-action:manipulation
+}
+#atelierPlayer .atelier-player-launch:active{transform:translateY(1px) scale(.992);filter:brightness(1.05)}
+#atelierPlayer .atelier-play-glyph{
+ width:48px;height:48px;flex:0 0 48px;border-radius:50%;
+ display:grid;place-items:center;padding-left:2px;
+ border:1px solid rgba(255,255,255,.42);background:rgba(255,255,255,.13);
+ color:#fff;font:700 17px/1 Arial,sans-serif;
+ box-shadow:inset 0 1px 0 rgba(255,255,255,.18)
+}
+#atelierPlayer .atelier-play-copy{display:grid;gap:5px;min-width:0}
+#atelierPlayer .atelier-play-copy strong{font-size:14px;line-height:1.1;font-weight:900;letter-spacing:.13em;color:#fff}
+#atelierPlayer .atelier-play-copy small{font-size:9px;line-height:1.35;letter-spacing:.12em;font-weight:700;color:rgba(255,255,255,.72)}
+#atelierPlayer .atelier-player-btn:not(.atelier-player-launch){min-height:46px;border-radius:14px;font-size:10px;letter-spacing:.1em}
+#atelierPlayer .atelier-player-launch[data-state="playing"] .atelier-play-glyph{padding-left:0;background:rgba(255,255,255,.2)}
+#atelierPlayer .atelier-player-launch[data-state="muted"] .atelier-play-glyph{padding-left:0}
+@media(max-width:390px){
+ #atelierPlayer .atelier-player-launch{min-height:72px;padding:12px 14px;gap:12px}
+ #atelierPlayer .atelier-play-glyph{width:43px;height:43px;flex-basis:43px}
+ #atelierPlayer .atelier-play-copy strong{font-size:12px}
+}
+@media(prefers-reduced-motion:reduce){#atelierPlayer .atelier-player-launch{transition:none}}
+</style>
 </head>
 <body>
 <div class="ambient"></div>
@@ -287,7 +319,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
  </div>
  <div class="atelier-player-actions">
   <button type="button" class="atelier-player-btn" id="atelierChooseMusic">CHỌN MP3</button>
-  <button type="button" class="atelier-player-btn primary" id="atelierPlayMusic" disabled>PHÁT NHẠC</button>
+  <button type="button" class="atelier-player-btn primary atelier-player-launch" id="atelierPlayMusic" aria-label="Phát hoặc tạm dừng nhạc"><span class="atelier-play-glyph" aria-hidden="true">▶</span><span class="atelier-play-copy"><strong>PHÁT NHẠC</strong><small>CHẠM ĐỂ BẬT NHẠC NỀN</small></span></button>
   <button type="button" class="atelier-player-btn" id="atelierStopMusic" disabled>DỪNG</button>
  </div>
  <div class="atelier-player-progress"><span id="atelierCurrentTime">0:00</span><input id="atelierSeek" type="range" min="0" max="1000" value="0" disabled aria-label="Tiến trình phát nhạc"><span id="atelierDuration">0:00</span></div>
@@ -893,7 +925,14 @@ if(canvas){
   const label=audible?'NHẠC BẬT':mutedPlaying?'CHẠM ĐỂ BẬT':'NHẠC CHỜ';
   if(top){top.setAttribute('aria-pressed',String(audible));top.innerHTML='♫ <span>'+label+'</span>';top.title=audible?'Tạm dừng nhạc':'Bật nhạc';}
   if(lounge){lounge.setAttribute('aria-pressed',String(audible));lounge.textContent='♫ MUSIC '+(audible?'BẬT':mutedPlaying?'CHẠM ĐỂ BẬT':'TẮT');}
-  if(play)play.textContent=audible?'TẠM DỪNG':mutedPlaying?'BẬT TIẾNG':'PHÁT NHẠC';
+  if(play){
+   const mainLabel=audible?'TẠM DỪNG':mutedPlaying?'BẬT TIẾNG':'PHÁT NHẠC';
+   const subLabel=audible?'NHẠC ĐANG PHÁT · CHẠM ĐỂ TẠM DỪNG':mutedPlaying?'NHẠC ĐÃ TẢI · CHẠM ĐỂ BẬT TIẾNG':'CHẠM ĐỂ BẮT ĐẦU PHÁT NHẠC';
+   play.innerHTML='<span class="atelier-play-glyph" aria-hidden="true">'+(audible?'Ⅱ':mutedPlaying?'♫':'▶')+'</span><span class="atelier-play-copy"><strong>'+mainLabel+'</strong><small>'+subLabel+'</small></span>';
+   play.dataset.state=audible?'playing':mutedPlaying?'muted':'paused';
+   play.setAttribute('aria-label',audible?'Tạm dừng nhạc':mutedPlaying?'Bật tiếng nhạc':'Phát nhạc nền');
+   play.disabled=false;
+  }
   if(stop)stop.disabled=!audio.src;
   $('atelierPlayer')?.classList.toggle('is-playing',audible);
   if(status&&status.dataset.mode!=='custom'&&status.dataset.mode!=='error'){
