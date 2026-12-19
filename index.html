@@ -853,7 +853,7 @@ if(canvas){
   let pointerX=0,pointerY=0,targetX=0,targetY=0,down=false,lastX=0,lastY=0;canvas.addEventListener('pointermove',e=>{const r=canvas.getBoundingClientRect();pointerX=(e.clientX-r.left)/r.width-.5;pointerY=(e.clientY-r.top)/r.height-.5;if(down){targetY+=(e.clientX-lastX)*.004;targetX+=(e.clientY-lastY)*.003;}lastX=e.clientX;lastY=e.clientY;});canvas.addEventListener('pointerdown',e=>{down=true;lastX=e.clientX;lastY=e.clientY;canvas.setPointerCapture?.(e.pointerId);});canvas.addEventListener('pointerup',()=>down=false);canvas.addEventListener('pointerleave',()=>down=false);
   function resize(){const w=canvas.clientWidth||600,h=canvas.clientHeight||420;camera.aspect=w/h;camera.updateProjectionMatrix();renderer.setSize(w,h,false);}
   new ResizeObserver(resize).observe(canvas);
-  function renderLoop(now){raf=requestAnimationFrame(renderLoop);if(!rafVisible||document.hidden)return;if(now-lastFrame<32)return;lastFrame=now;const time=now*.00045;root.rotation.y+=(targetY-root.rotation.y)*.04;root.rotation.x+=(targetX-root.rotation.x)*.04;root.rotation.y+=Math.sin(time*.7)*.0008;globe.rotation.y+=.0018;globe.rotation.z=Math.sin(time)*.025;compass.rotation.y=Math.sin(time*.85)*.07;particles.rotation.y+=.00055;camera.position.x+=(pointerX*.22-camera.position.x)*.015;camera.position.y+=(1.2-pointerY*.12-camera.position.y)*.015;camera.lookAt(0,-.05,0);renderer.render(scene,camera);}
+  function renderLoop(now){raf=requestAnimationFrame(renderLoop);if(!rafVisible||document.hidden||document.getElementById('setupOverlay')?.classList.contains('show')||document.getElementById('examApp')?.classList.contains('active'))return;if(now-lastFrame<32)return;lastFrame=now;const time=now*.00045;root.rotation.y+=(targetY-root.rotation.y)*.04;root.rotation.x+=(targetX-root.rotation.x)*.04;root.rotation.y+=Math.sin(time*.7)*.0008;globe.rotation.y+=.0018;globe.rotation.z=Math.sin(time)*.025;compass.rotation.y=Math.sin(time*.85)*.07;particles.rotation.y+=.00055;camera.position.x+=(pointerX*.22-camera.position.x)*.015;camera.position.y+=(1.2-pointerY*.12-camera.position.y)*.015;camera.lookAt(0,-.05,0);renderer.render(scene,camera);}
   const io=new IntersectionObserver(entries=>{rafVisible=entries[0].isIntersecting;},{threshold:.01});io.observe(canvas);document.addEventListener('visibilitychange',()=>{rafVisible=!document.hidden&&canvas.getBoundingClientRect().bottom>0&&canvas.getBoundingClientRect().top<innerHeight;});raf=requestAnimationFrame(renderLoop);
   window.addEventListener('beforeunload',()=>{if(raf)cancelAnimationFrame(raf);renderer.dispose();});
  }catch(err){console.warn('3D scene fallback:',err);canvas.style.display='none';}
@@ -1003,12 +1003,11 @@ if(canvas){
   }
  };
  // Stop the expensive 3D loop while the exam or lounge is active; resume only when home is visible again.
- const canvas=$('atelier3dCanvas');
+ const canvas=$('atelier3dCanvas'),heroVideo=document.querySelector('.hero-anime-video');
  const setCanvasVisibility=()=>{
-  if(!canvas)return;
   const homeVisible=!!home&&!home.classList.contains('hidden')&&!modal?.classList.contains('show')&&!document.hidden;
-  canvas.style.visibility=homeVisible?'visible':'hidden';
-  canvas.style.pointerEvents='none';
+  if(canvas){canvas.style.visibility=homeVisible?'visible':'hidden';canvas.style.pointerEvents='none';}
+  if(heroVideo){if(homeVisible){const p=heroVideo.play();if(p&&p.catch)p.catch(()=>{});}else heroVideo.pause();}
  };
  const stateObserver=new MutationObserver(setCanvasVisibility);
  if(home)stateObserver.observe(home,{attributes:true,attributeFilter:['class']});
