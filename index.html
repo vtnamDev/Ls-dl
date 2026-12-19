@@ -360,13 +360,47 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
 @media(max-width:700px){#atelier3dCanvas{filter:none}.photo-caption{animation-duration:10s}}
 @media(prefers-reduced-motion:reduce){.photo-caption,.photo-stamp{animation:none!important}}
 </style>
+
+<style id="v11-multisubject-interface">
+.subject-library-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.subject-card{min-width:0;border:1px solid #d8e0d2;border-radius:22px;background:rgba(255,255,250,.78);padding:20px;display:flex;flex-direction:column;gap:11px;position:relative;overflow:hidden;transition:transform .28s cubic-bezier(.2,.8,.2,1),box-shadow .28s,border-color .28s}
+.subject-card:before{content:"";position:absolute;inset:0 0 auto;height:3px;background:linear-gradient(90deg,#254c3b,#9bb58d,#d4bd8f)}
+.subject-card:hover{transform:translateY(-4px);box-shadow:0 16px 38px rgba(32,62,44,.10);border-color:#b7c9b6}
+.subject-card-top{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.subject-code{width:44px;height:44px;border-radius:14px;background:#e8eee2;color:#31553f;display:grid;place-items:center;font:italic 16px var(--serif);flex:none}
+.subject-status{font-size:8px;letter-spacing:.1em;text-transform:uppercase;font-weight:850;color:#58745d;background:#edf2e8;border:1px solid #dbe5d6;border-radius:99px;padding:7px 9px;white-space:nowrap}
+.subject-status.pending{color:#85734e;background:#f4f0e5;border-color:#e7ddc7}
+.subject-card h3{font:24px var(--serif);letter-spacing:-.04em;color:var(--deep);margin:0}
+.subject-card p{font-size:10px;line-height:1.65;color:#778378;margin:0;min-height:36px}
+.subject-book{font-size:9px;color:#526d58;font-weight:750;line-height:1.5;margin-top:auto}
+.subject-card-actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.subject-start{border:0;border-radius:999px;background:var(--deep);color:#fff;padding:10px 13px;font-size:8px;letter-spacing:.08em;font-weight:850}
+.subject-start:disabled{background:#e8ece5;color:#8c988d;cursor:not-allowed}
+.subject-reader{font-size:8px;letter-spacing:.06em;font-weight:850;color:#6b836e;text-decoration:none;padding:10px 0}
+.subject-reader:hover{text-decoration:underline}
+.book-shelf{margin-top:24px;padding:26px;border:1px solid #d8e0d2;border-radius:25px;background:linear-gradient(130deg,#e9eee3,#f8f7ed);display:grid;grid-template-columns:1.1fr 1fr;gap:24px;align-items:center}
+.book-shelf h3{font:clamp(25px,3vw,34px) var(--serif);color:var(--deep);margin:5px 0 8px}
+.book-shelf p{font-size:10px;line-height:1.8;color:#788578;margin:0;max-width:560px}
+.book-shelf-actions{display:grid;gap:8px}
+.book-shelf-actions a{border:1px solid #cbd7c8;border-radius:12px;padding:12px 14px;text-decoration:none;color:#385b43;font-size:9px;letter-spacing:.06em;font-weight:850;background:rgba(255,255,255,.58)}
+.book-shelf-actions a:hover{background:#244738;color:#fff;border-color:#244738}
+.multi-lesson-groups{grid-template-columns:repeat(2,minmax(0,1fr));max-height:none}
+.multi-lesson-groups .lesson-group{min-width:0;padding:14px;border:1px solid #e3e9df;border-radius:18px;background:rgba(255,255,255,.44)}
+.multi-lesson-groups .lesson-group h3{margin-top:2px;line-height:1.5}
+.syllabus-top{flex-wrap:wrap}
+.subject-tabs{display:flex;gap:7px;flex-wrap:wrap;max-width:100%}
+.outline-note{margin-top:14px;border-left:3px solid #c4d0bb;padding:10px 14px;font-size:9px;line-height:1.7;color:#7b877d;background:rgba(240,244,236,.6);border-radius:0 12px 12px 0}
+@media(max-width:900px){.subject-library-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.book-shelf{grid-template-columns:1fr}}
+@media(max-width:600px){.subject-library-grid{grid-template-columns:1fr 1fr;gap:9px}.subject-card{padding:14px;border-radius:17px;gap:9px}.subject-card h3{font-size:18px}.subject-card p{font-size:9px;min-height:42px}.subject-code{width:36px;height:36px;border-radius:12px;font-size:13px}.subject-status{font-size:6.5px;padding:6px 7px}.subject-start{font-size:7px;padding:9px}.subject-reader{font-size:7px}.book-shelf{padding:19px;border-radius:19px}.multi-lesson-groups{grid-template-columns:1fr;padding:13px}.syllabus-top{padding:18px}.subject-tabs{width:100%;overflow-x:auto;flex-wrap:nowrap;padding-bottom:4px}.subject-tab{white-space:nowrap;flex:none}}
+@media(prefers-reduced-motion:reduce){.subject-card{transition:none}.subject-card:hover{transform:none}}
+</style>
 </head>
 <body>
 <div class="ambient"></div>
 <div class="home-app" id="homeApp">
 <header class="topbar">
- <a href="#home" class="brand"><div class="brand-mark">M</div><div class="brand-name">STUDY ATELIER<small>ANIME EDITION · HISTORY & GEOGRAPHY</small></div></a>
- <nav class="nav" id="nav"><a href="#anime-gallery">Anime gallery</a><a href="#formats">Phòng thi</a><a href="#subjects">Môn học</a><a href="#syllabus">Mục lục</a><a href="#method">Cách ôn tập</a></nav>
+ <a href="#home" class="brand"><div class="brand-mark">M</div><div class="brand-name">STUDY ATELIER<small>ANIME EDITION · 8 SUBJECTS · GRADE 8</small></div></a>
+ <nav class="nav" id="nav"><a href="#anime-gallery">Anime gallery</a><a href="#formats">Phòng thi</a><a href="#subjects">Môn học</a><a href="#digital-library">Tủ sách</a><a href="#syllabus">Đề cương</a><a href="#method">Cách ôn tập</a></nav>
  <div class="top-right"><div class="semester">HỌC KỲ I · 2026—27</div><button class="sound-pill" id="musicToggle" type="button" onclick="toggleMusic()" aria-label="Chọn hoặc phát nhạc riêng" title="Chọn hoặc phát nhạc riêng" aria-pressed="false">♫ <span>NHẠC TẮT</span></button><button class="sound-pill sound-fx" id="fxToggle" type="button" onclick="toggleSfx()" aria-pressed="true">✧ <span>FX BẬT</span></button><button class="menu-toggle" id="menuToggle">MENU</button></div>
 </header>
 <main id="home">
@@ -374,7 +408,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
   <div>
    <div class="eyebrow">ANIME EDITION · THE STUDY JOURNEY</div>
    <h1>Mỗi trang sách.<br><em>Một thế giới.</em><br>Một hành trình.</h1>
-   <p class="hero-copy">Một góc học tập dành cho người mê anime. Những khung hình bạn gửi được đưa vào trải nghiệm, còn phòng luyện thi Lịch sử & Địa lí 8 vẫn giữ nguyên ngân hàng câu hỏi, chấm ngay và giải thích sau mỗi lựa chọn.</p>
+   <p class="hero-copy">Một không gian học tập dành cho học sinh lớp 8. Chọn môn, chọn dạng đề và luyện theo đúng đề cương trường; từng câu được chấm ngay và có giải thích.</p>
    <div class="hero-actions"><button class="btn-primary" onclick="openSetup('full')">BẮT ĐẦU THI THỬ <span class="arrow">↗</span></button><button class="btn-secondary" onclick="document.getElementById('syllabus').scrollIntoView({behavior:'smooth'})">XEM MỤC LỤC</button></div>
    <div class="hero-note"><strong>PHẠM VI:</strong> Lịch sử Bài 1–11 &nbsp;·&nbsp; Địa lí Bài 1–6 &nbsp;·&nbsp; Mức độ khá – giỏi</div>
   
@@ -460,32 +494,26 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
   <div class="mode-grid">
    <article class="mode-card featured"><div class="card-tag">THE MAIN EXAM · ĐỀ TỔNG HỢP</div><h3 class="card-title">Phòng thi<br>cuối học kỳ I.</h3><p class="card-copy">Đề mô phỏng nhiều dạng, trộn kiến thức hai phân môn, có giới hạn thời gian và bảng điều hướng câu hỏi.</p><div class="card-bottom"><span class="card-meta">30–40 CÂU · 45–60 PHÚT</span><button class="round-arrow" aria-label="Mở cài đặt phòng thi" onclick="openSetup('full')">↗</button></div></article>
    <article class="mode-card"><div class="card-tag">RANDOM PAPER</div><h3 class="card-title">Đề dự đoán<br>ngẫu nhiên.</h3><p class="card-copy">Tạo một đề mới sau mỗi lần bấm. Tập trung câu phân hóa, liên hệ và đọc dữ liệu.</p><div class="card-bottom"><span class="card-meta">XÁO TRỘN MỖI LƯỢT</span><button class="round-arrow" aria-label="Tạo đề ngẫu nhiên" onclick="openSetup('random')">↗</button></div></article>
-   <article class="mode-card"><div class="card-tag">FOCUSED PRACTICE</div><h3 class="card-title">Luyện theo<br>môn / bài.</h3><p class="card-copy">Chọn đúng phần đang cần củng cố. Hệ thống chỉ lấy câu hỏi trong phạm vi đã chọn.</p><div class="card-bottom"><span class="card-meta">17 MỤC BÀI HỌC</span><button class="round-arrow" aria-label="Chọn môn và bài" onclick="openSetup('lesson')">↗</button></div></article>
+   <article class="mode-card"><div class="card-tag">FOCUSED PRACTICE</div><h3 class="card-title">Luyện theo<br>môn / bài.</h3><p class="card-copy">Chọn đúng phần đang cần củng cố. Hệ thống chỉ lấy câu hỏi trong phạm vi đã chọn.</p><div class="card-bottom"><span class="card-meta">NHIỀU MÔN · NHIỀU DẠNG ĐỀ</span><button class="round-arrow" aria-label="Chọn môn và bài" onclick="openSetup('lesson')">↗</button></div></article>
   </div>
  </section>
- <section class="wrap section" id="subjects">
-  <div class="section-head"><div><div class="section-kicker">02 / Learning paths</div><h2 class="section-title">Hai phân môn. Một mục tiêu.</h2></div><p class="section-desc">Phạm vi theo tiến độ bạn cung cấp: Lịch sử đến Bài 11, Địa lí đến Bài 6.</p></div>
-  <div class="path-grid">
-   <article class="path-card"><div class="path-letter">S</div><div><h3 class="path-title">Lịch sử</h3><div class="path-detail">Bài 1–11 · Từ cách mạng tư sản đến phong trào công nhân</div></div><button class="path-action" onclick="openSetup('history')">LUYỆN MÔN NÀY</button></article>
-   <article class="path-card geo"><div class="path-letter">G</div><div><h3 class="path-title">Địa lí</h3><div class="path-detail">Bài 1–6 · Vị trí, địa hình, khoáng sản, khí hậu, thủy văn</div></div><button class="path-action" onclick="openSetup('geography')">LUYỆN MÔN NÀY</button></article>
-  </div>
- </section>
- <section class="wrap section syllabus" id="syllabus">
-  <div class="section-head"><div><div class="section-kicker">03 / Full syllabus</div><h2 class="section-title">Mục lục ôn tập.</h2></div><p class="section-desc">Chạm vào tên bài để bắt đầu luyện tập theo riêng bài đó. Nội dung câu hỏi được tự biên soạn, không chép nguyên văn sách.</p></div>
-  <div class="syllabus-shell">
-   <div class="syllabus-top"><div><strong>Học kỳ I · Lớp 8</strong><span>17 bài trong phạm vi ôn tập đã xác nhận</span></div><div class="subject-tabs"><button class="subject-tab active" data-tab="all">TẤT CẢ</button><button class="subject-tab" data-tab="history">LỊCH SỬ</button><button class="subject-tab" data-tab="geography">ĐỊA LÍ</button></div></div>
-   <div class="lesson-groups">
-    <div class="lesson-group" data-subject="history"><h3>PHẦN I · LỊCH SỬ / 11 BÀI</h3><div id="historyLessons"></div></div>
-    <div class="lesson-group" data-subject="geography"><h3>PHẦN II · ĐỊA LÍ / 6 BÀI</h3><div id="geoLessons"></div></div>
-   </div>
-  </div>
- </section>
- <section class="wrap strategy" id="method">
+ 
+<section class="wrap section" id="subjects">
+ <div class="section-head"><div><div class="section-kicker">02 / KẾT NỐI TRI THỨC · GRADE 8</div><h2 class="section-title">Mỗi môn một lộ trình.</h2></div><p class="section-desc">8 môn có đề cương kiểm tra trong tài liệu trường gửi; 5 môn còn lại có liên kết SGK và chờ ma trận để mở đề chính xác.</p></div>
+ <div class="subject-library-grid" id="subjectLibraryGrid"></div>
+ <div class="book-shelf" id="digital-library"><div><div class="section-kicker">OFFICIAL DIGITAL LIBRARY</div><h3>Tủ sách Kết nối tri thức.</h3><p>SGK điện tử được liên kết tới thư viện chính thức của Nhà xuất bản Giáo dục Việt Nam. SBT cần tra cứu theo từng đầu sách tại điểm bán chính thức; hệ thống không phát tán bản scan không được phép.</p></div><div class="book-shelf-actions"><a href="https://truonghocsoquocgia.nxbgd.vn/" target="_blank" rel="noopener">ĐỌC SGK ĐIỆN TỬ NXB ↗</a><a href="https://sachdientu.nxbgd.vn/thu-vien-so" target="_blank" rel="noopener">MỞ THƯ VIỆN SỐ NXB ↗</a><a href="https://www.nxbgd.vn/bai-viet/danh-sach-cac-cua-hang-cung-ung-sach-giao-khoa-phuc-vu-nam-hoc-2026-2027-trong-he-thong-cua-nxbgdvn" target="_blank" rel="noopener">TRA CỨU ĐIỂM BÁN SGK / SBT ↗</a></div></div>
+</section>
+<section class="wrap section syllabus" id="syllabus">
+ <div class="section-head"><div><div class="section-kicker">03 / CURRICULUM MAP</div><h2 class="section-title">Mục lục ôn tập.</h2></div><p class="section-desc">Chọn môn để xem từng mạch kiến thức. Đề chỉ lấy câu hỏi của môn đang chọn, không trộn môn.</p></div>
+ <div class="syllabus-shell"><div class="syllabus-top"><div><strong>Học kỳ I · Lớp 8</strong><span>8 môn có đề cương · 5 môn chờ ma trận trường</span></div><div class="subject-tabs" id="syllabusTabs"></div></div><div class="lesson-groups multi-lesson-groups" id="lessonGroups"></div><div hidden id="historyLessons"></div><div hidden id="geoLessons"></div></div>
+ <div class="outline-note"><b>Phạm vi:</b> KHTN được chia riêng mạch Vật lí, Hóa học và Sinh học trong cùng một môn. Tin học, GDTC, Âm nhạc, Mĩ thuật và HĐTN-HN có đầu sách trong danh mục nhưng chưa có đề cương kiểm tra của trường trong ZIP nên chưa tự sinh đề.</div>
+</section>
+<section class="wrap strategy" id="method">
   <div class="strategy-art"><div class="strategy-stamp">Study<br>with<br>purpose<small>SEMESTER ONE</small></div></div>
   <div class="strategy-copy"><div class="section-kicker">04 / A better way to revise</div><h2>Không học thuộc<br>một cách máy móc.</h2><p>Đề luyện ưu tiên câu hỏi yêu cầu giải thích nguyên nhân – hệ quả, so sánh, đọc thông tin và vận dụng kiến thức vào tình huống. Chọn một phương án là thấy kết quả ngay; từng nhận định đúng / sai cũng có giải thích riêng.</p><div class="strategy-points"><div class="strategy-point"><i class="point-dot"></i><span>Trộn câu hỏi giữa các bài, giảm học tủ.</span></div><div class="strategy-point"><i class="point-dot"></i><span>Đúng / sai có nhiều nhận định trong một câu.</span></div><div class="strategy-point"><i class="point-dot"></i><span>Trả lời ngắn để luyện diễn đạt kiến thức.</span></div><div class="strategy-point"><i class="point-dot"></i><span>Giải thích chỉ mở sau khi hoàn thành.</span></div></div></div>
  </section>
 </main>
-<footer class="wrap footer"><div><strong>STUDY ATELIER · ANIME EDITION</strong><br>Thiết kế cho việc ôn tập học kỳ I.</div><div>Phạm vi: Lịch sử Bài 1–11 · Địa lí Bài 1–6<br><a href="#syllabus">Mở lại mục lục</a> · Dữ liệu điểm được lưu trên thiết bị.</div></footer>
+<footer class="wrap footer"><div><strong>STUDY ATELIER · KẾT NỐI TRI THỨC</strong><br>Hệ thống ôn tập nhiều môn · Lớp 8.</div><div>Phạm vi đề cương: 8 môn đã có tài liệu · 5 môn chờ ma trận trường<br><a href="#syllabus">Mở lại mục lục</a> · Dữ liệu điểm được lưu trên thiết bị.</div></footer>
 </div>
 
 <div class="overlay" id="setupOverlay" role="dialog" aria-modal="true" aria-labelledby="setupTitle">
@@ -493,8 +521,9 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
   <div class="dialog-top"><div><div class="section-kicker">PRE-FLIGHT · STUDENT LOUNGE</div><h2 id="setupTitle">Sảnh chờ học tập.</h2></div><button class="close-x" onclick="closeSetup()" aria-label="Đóng">×</button></div>
   <p class="lounge-intro">Chuẩn bị trước khi vào phòng. Câu hỏi vận dụng được ưu tiên; phương án nhiễu được xáo trộn cân bằng, từng lựa chọn có giải thích riêng và phản hồi chỉ mở sau khi bạn chạm chọn.</p><div class="lounge-profile"><label for="studentName">TÊN HIỂN THỊ</label><input id="studentName" type="text" maxlength="32" autocomplete="name" placeholder="Nhập tên của bạn"><span id="profileGreeting">Hồ sơ học tập được lưu trên thiết bị này.</span></div>
   <div class="form-grid">
-   <div class="form-field full"><label for="scopeSelect">Phạm vi kiến thức</label><select id="scopeSelect"><option value="all">Tổng hợp · Theo đề cương ôn tập HKI</option><option value="history">Lịch sử · Theo đề cương HKI</option><option value="geography">Địa lí · Theo đề cương HKI</option></select></div>
-   <div class="form-field" id="countField"><label for="countSelect">Số câu hỏi</label><select id="countSelect"><option value="20">20 câu · Khởi động</option><option value="40">40 câu · Tiêu chuẩn</option><option value="60" selected>60 câu · Nâng cao</option><option value="80">80 câu · Chuyên sâu</option><option value="100">100 câu · Tổng ôn</option></select></div>
+   <div class="form-field full"><label for="scopeSelect">Môn học</label><select id="scopeSelect"><option value="all">Tổng hợp · 8 môn có đề cương</option><option value="math">Toán</option><option value="literature">Ngữ văn</option><option value="english">Tiếng Anh</option><option value="science">Khoa học tự nhiên · Vật lí / Hóa học / Sinh học</option><option value="history">Lịch sử</option><option value="geography">Địa lí</option><option value="technology">Công nghệ</option><option value="civics">Giáo dục công dân</option></select></div>
+   <div class="form-field"><label for="formatSelect">Dạng đề</label><select id="formatSelect"><option value="mixed">Đề hỗn hợp 3 dạng</option><option value="mcq">Trắc nghiệm 4 lựa chọn</option><option value="tf">Nhận định đúng / sai</option><option value="short">Tự luận ngắn</option><option value="literature-paper">Ngữ văn · Đọc hiểu 50% + viết 50%</option></select></div>
+   <div class="form-field" id="countField"><label for="countSelect">Số câu / nhóm câu</label><select id="countSelect"><option value="20">20 câu · Khởi động</option><option value="40">40 câu · Tiêu chuẩn</option><option value="60" selected>60 câu · Nâng cao</option><option value="80">80 câu · Chuyên sâu</option><option value="100">100 câu · Tổng ôn</option></select></div>
    <div class="form-field"><label for="timeSelect">Thời gian</label><select id="timeSelect"><option value="15">15 phút</option><option value="30">30 phút</option><option value="45">45 phút</option><option value="60" selected>60 phút</option><option value="75">75 phút</option><option value="90">90 phút</option></select></div>
    <div class="form-field full" id="lessonField" style="display:none"><label for="lessonSelect">Chọn bài học</label><select id="lessonSelect"></select></div>
    <div class="form-field full"><label for="levelSelect">Mức độ đề</label><select id="levelSelect"><option value="advanced" selected>Khá – giỏi · Phân hóa rõ</option><option value="mixed">Kết hợp · Cơ bản đến vận dụng</option></select></div>
@@ -1459,5 +1488,6 @@ if(canvas){
 
 
 
+<script src="/multi-subject-v11.js"></script>
 </body>
 </html>
