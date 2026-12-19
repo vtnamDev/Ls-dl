@@ -1,12 +1,12 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "framework": null,
-  "buildCommand": "mkdir -p dist && unzip -oq study-atelier-v5-original.zip -d dist && cp index.html dist/index.html && if [ -f study-theme.mp3 ]; then mkdir -p dist/assets/audio && cp study-theme.mp3 dist/assets/audio/study-theme.mp3; fi",
+  "buildCommand": "mkdir -p dist && if [ -f study-atelier-v5-original.zip ]; then unzip -oq study-atelier-v5-original.zip -d dist; fi && if [ -f study-atelier-v7-media.zip ]; then unzip -oq study-atelier-v7-media.zip -d dist; fi && cp index.html dist/index.html",
   "outputDirectory": "dist",
   "cleanUrls": true,
   "headers": [
     {
-      "source": "/assets/anime/(.*)\\.mp4",
+      "source": "/assets/anime/(.*)\\\\.mp4",
       "headers": [
         {
           "key": "Cache-Control",
@@ -15,7 +15,7 @@
       ]
     },
     {
-      "source": "/assets/(.*)\\.(jpg|jpeg|webp)",
+      "source": "/assets/(.*)\\\\.(jpg|jpeg|webp)",
       "headers": [
         {
           "key": "Cache-Control",
@@ -24,7 +24,16 @@
       ]
     },
     {
-      "source": "/assets/audio/(.*)\\.mp3",
+      "source": "/assets/anime-extra/(.*)\\\\.webp",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=31536000, immutable"
+        }
+      ]
+    },
+    {
+      "source": "/assets/audio/(.*)\\\\.mp3",
       "headers": [
         {
           "key": "Cache-Control",
