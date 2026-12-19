@@ -236,6 +236,28 @@ button:active,a:active{filter:brightness(.97)}
 @keyframes atelierEq{to{height:16px}}
 @media(max-width:700px){.atelier-player{max-width:none;margin-top:16px}.atelier-player-actions .atelier-player-btn{padding:10px 12px}.topbar .sound-pill{min-width:38px}.topbar .sound-pill span{display:none}}
 </style>
+<style id="atelier-v7-mobile-fix">
+/* V7: The anime layer previously overrode .overlay { position:fixed } with position:relative. */
+.overlay{position:fixed!important;inset:0!important;z-index:2000!important;display:none;align-items:center;justify-content:center;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;touch-action:pan-y;padding:calc(12px + env(safe-area-inset-top)) 12px calc(12px + env(safe-area-inset-bottom));}
+.overlay.show{display:flex!important;}
+.overlay>.dialog{width:min(650px,100%);max-height:calc(100dvh - 24px - env(safe-area-inset-top) - env(safe-area-inset-bottom));overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;touch-action:pan-y;margin:auto;border-radius:26px;}
+@supports not (height:100dvh){.overlay>.dialog{max-height:calc(100vh - 32px);}}
+html,body{overflow-x:hidden!important;}
+:where(button,a,input,select,textarea,[role="button"]){-webkit-tap-highlight-color:transparent;touch-action:manipulation;}
+button:focus:not(:focus-visible),a:focus:not(:focus-visible){outline:none!important;box-shadow:none!important;}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid #8da78b!important;outline-offset:3px!important;box-shadow:0 0 0 3px rgba(141,167,139,.16)!important;}
+.dialog-actions .btn-dark{min-height:48px;touch-action:manipulation;}
+#atelierPlayer{position:relative;z-index:3;isolation:isolate;}
+#atelierPlayer .atelier-player-btn{min-height:42px;touch-action:manipulation;}
+#setupOverlay[aria-hidden="true"]{pointer-events:none;}
+#setupOverlay[aria-hidden="false"]{pointer-events:auto;}
+@media(max-width:700px){
+ .overlay{align-items:flex-start;justify-content:center;padding:calc(8px + env(safe-area-inset-top)) 9px calc(12px + env(safe-area-inset-bottom));}
+ .overlay>.dialog{max-height:calc(100dvh - 20px - env(safe-area-inset-top) - env(safe-area-inset-bottom));margin:0 auto 10px;padding:21px 17px;border-radius:22px;}
+ .dialog-actions{position:sticky;bottom:-1px;background:linear-gradient(180deg,rgba(251,251,244,0),#fbfbf4 25%);padding-top:14px;}
+ .anime-art-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;}
+}
+</style>
 </head>
 <body>
 <div class="ambient"></div>
@@ -259,7 +281,7 @@ button:active,a:active{filter:brightness(.97)}
   <div class="atelier-player-disc">♫</div>
   <div style="min-width:0;flex:1">
    <div class="atelier-player-title">STUDY SOUNDTRACK · PERSONAL PLAYER</div>
-   <div class="atelier-player-sub" id="atelierPlayerStatus">Chưa chọn nhạc · Chọn MP3 từ thiết bị để phát</div>
+   <div class="atelier-player-sub" id="atelierPlayerStatus">KituChat Remix · 02:57 · đang khởi tạo nhạc nền</div>
   </div>
   <div class="atelier-eq" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
  </div>
@@ -273,7 +295,7 @@ button:active,a:active{filter:brightness(.97)}
 </div></div>
   <div class="hero-art" aria-label="Bản đồ địa hình Việt Nam trên bàn học">
    <div class="hero-photo"><video class="hero-anime-video" autoplay muted loop playsinline preload="metadata" poster="/assets/anime/posters/ice.jpg" aria-label="Video anime băng giá chuyển động im lặng"><source src="/assets/anime/anime-ice-awakening.mp4" type="video/mp4"></video><canvas id="atelier3dCanvas" aria-hidden="true"></canvas><div class="photo-shade"></div><div class="photo-caption"><span>ORIGINAL ANIME FRAME</span><strong>Một thế giới trong chuyển động.</strong><small>LỊCH SỬ · ĐỊA LÍ · HỌC KỲ I</small></div></div>
-   <div class="photo-stamp">STUDY<br>EDITION <b>08</b></div><div class="photo-chip">07 ẢNH GỐC · 03 VIDEO GỐC</div>
+   <div class="photo-stamp">STUDY<br>EDITION <b>08</b></div><div class="photo-chip">23 ẢNH ANIME · 03 VIDEO CINEMATIC</div>
   </div>
  </section>
  <section class="anime-world" id="anime-gallery" aria-labelledby="animeTitle">
@@ -296,7 +318,7 @@ button:active,a:active{filter:brightness(.97)}
      <div class="anime-video-meta"><div><small>ANIMATION / CHAOS</small><h3>Một màn hỗn loạn vui nhộn.</h3></div><span>00:45</span></div>
     </article>
    </div>
-   <div class="anime-gallery-bar"><div><span class="anime-kicker">02 / STILL FRAMES</span><h3>Những nhân vật bạn yêu thích.</h3></div><span class="gallery-count">07 ORIGINAL IMAGES · SOURCE JPEG</span></div>
+   <div class="anime-gallery-bar"><div><span class="anime-kicker">02 / STILL FRAMES</span><h3>Những nhân vật bạn yêu thích.</h3></div><span class="gallery-count">23 ANIME FRAMES · OPTIMIZED WEBP</span></div>
    <div class="anime-art-grid">
     <button class="anime-art-card tilt-card" data-reveal data-image="/assets/anime/anime-blue-blade.jpg" data-caption="Blue Blade · Kiếm sĩ ánh lam"><img src="/assets/anime/anime-blue-blade.jpg" alt="Nhân vật nữ tóc xanh cầm kiếm phát sáng" loading="lazy" decoding="async"><span>BLUE BLADE <b>01</b></span></button>
     <button class="anime-art-card tilt-card" data-reveal data-image="/assets/anime/anime-azure-swordswoman.jpg" data-caption="Azure Swordswoman · Nữ kiếm sĩ tóc bạc"><img src="/assets/anime/anime-azure-swordswoman.jpg" alt="Nữ kiếm sĩ tóc bạc giữa cánh hoa xanh" loading="lazy" decoding="async"><span>AZURE SWORDSWOMAN <b>02</b></span></button>
@@ -305,6 +327,22 @@ button:active,a:active{filter:brightness(.97)}
     <button class="anime-art-card tilt-card" data-reveal data-image="/assets/anime/anime-moon-arch.jpg" data-caption="Moon Arch · Bóng người dưới vầng sáng"><img src="/assets/anime/anime-moon-arch.jpg" alt="Bóng nhân vật dưới vòm sáng trên mặt nước" loading="lazy" decoding="async"><span>MOON ARCH <b>05</b></span></button>
     <button class="anime-art-card tilt-card" data-reveal data-image="/assets/anime/anime-crimson-awakening.jpg" data-caption="Crimson Awakening · Ánh mắt đỏ"><img src="/assets/anime/anime-crimson-awakening.jpg" alt="Cận cảnh nhân vật anime với ánh mắt đỏ" loading="lazy" decoding="async"><span>CRIMSON AWAKENING <b>06</b></span></button>
     <button class="anime-art-card tilt-card" data-reveal data-image="/assets/anime/anime-violet-warrior.jpg" data-caption="Violet Warrior · Nữ chiến binh tóc tím"><img src="/assets/anime/anime-violet-warrior.jpg" alt="Nữ chiến binh anime tóc tím trong trang phục fantasy" loading="lazy" decoding="async"><span>VIOLET WARRIOR <b>07</b></span></button>
+        <button class="anime-art-card tilt-card" data-reveal data-image="/assets/anime-extra/anime-lake-moonlight.webp" data-caption="LAKE MOONLIGHT · Cô gái bên hồ núi lúc hoàng hôn"><img src="/assets/anime-extra/anime-lake-moonlight.webp" alt="Cô gái bên hồ núi lúc hoàng hôn" loading="lazy" decoding="async"><span>LAKE MOONLIGHT <b>08</b></span></button>
+    <button class="anime-art-card tilt-card" data-reveal data-image="/assets/anime-extra/anime-library-study.webp" data-caption="LIBRARY STUDY · Nữ sinh đọc sách trong thư viện cổ"><img src="/assets/anime-extra/anime-library-study.webp" alt="Nữ sinh đọc sách trong thư viện cổ" loading="lazy" decoding="async"><span>LIBRARY STUDY <b>09</b></span></button>
+    <button class="anime-art-card tilt-card" data-reveal data-image="/assets/anime-extra/anime-ice-swordswoman.webp" data-caption="ICE SWORDSWOMAN · Nữ kiếm sĩ giữa cực quang và băng tuyết"><img src="/assets/anime-extra/anime-ice-swordswoman.webp" alt="Nữ kiếm sĩ giữa cực quang và băng tuyết" loading="lazy" decoding="async"><span>ICE SWORDSWOMAN <b>10</b></span></button>
+    <button class="anime-art-card tilt-card" data-reveal data-image="/assets/anime-extra/anime-crimson-autumn.webp" data-caption="CRIMSON AUTUMN · Nữ chiến binh giữa rừng lá đỏ"><img src="/assets/anime-extra/anime-crimson-autumn.webp" alt="Nữ chiến binh giữa rừng lá đỏ" loading="lazy" decoding="async"><span>CRIMSON AUTUMN <b>11</b></span></button>
+    <button class="anime-art-card tilt-card" data-reveal data-image="/assets/anime-extra/anime-sakura-shrine.webp" data-caption="SAKURA SHRINE · Cô gái dưới tán hoa anh đào và cổng đền"><img src="/assets/anime-extra/anime-sakura-shrine.webp" alt="Cô gái dưới tán hoa anh đào và cổng đền" loading="lazy" decoding="async"><span>SAKURA SHRINE <b>12</b></span></button>
+    <button class="anime-art-card tilt-card" data-reveal data-image="/assets/anime-extra/anime-celestial-astronomer.webp" data-caption="CELESTIAL MAP · Nhà thiên văn dưới bầu trời trăng"><img src="/assets/anime-extra/anime-celestial-astronomer.webp" alt="Nhà thiên văn dưới bầu trời trăng" loading="lazy" decoding="async"><span>CELESTIAL MAP <b>13</b></span></button>
+    <button class="anime-art-card tilt-card" data-reveal data-image="/assets/anime-extra/anime-forest-spirit.webp" data-caption="FOREST SPIRIT · Tinh linh rừng trong khu vườn phát sáng"><img src="/assets/anime-extra/anime-forest-spirit.webp" alt="Tinh linh rừng trong khu vườn phát sáng" loading="lazy" decoding="async"><span>FOREST SPIRIT <b>14</b></span></button>
+    <button class="anime-art-card tilt-card" data-reveal data-image="/assets/anime-extra/anime-terrace-journey.webp" data-caption="TERRACE JOURNEY · Chuyến đi qua ruộng bậc thang trên núi"><img src="/assets/anime-extra/anime-terrace-journey.webp" alt="Chuyến đi qua ruộng bậc thang trên núi" loading="lazy" decoding="async"><span>TERRACE JOURNEY <b>15</b></span></button>
+    <button class="anime-art-card tilt-card" data-reveal data-image="/assets/anime-extra/anime-rain-ronin.webp" data-caption="RAIN RONIN · Lãng khách dưới mưa trong áo choàng đen"><img src="/assets/anime-extra/anime-rain-ronin.webp" alt="Lãng khách dưới mưa trong áo choàng đen" loading="lazy" decoding="async"><span>RAIN RONIN <b>16</b></span></button>
+    <button class="anime-art-card tilt-card" data-reveal data-image="/assets/anime-extra/anime-map-library.webp" data-caption="MAP LIBRARY · Nữ học giả nghiên cứu bản đồ cổ"><img src="/assets/anime-extra/anime-map-library.webp" alt="Nữ học giả nghiên cứu bản đồ cổ" loading="lazy" decoding="async"><span>MAP LIBRARY <b>17</b></span></button>
+    <button class="anime-art-card tilt-card" data-reveal data-image="/assets/anime-extra/anime-sailing-voyage.webp" data-caption="SAILING VOYAGE · Con thuyền vượt biển dưới trời xanh"><img src="/assets/anime-extra/anime-sailing-voyage.webp" alt="Con thuyền vượt biển dưới trời xanh" loading="lazy" decoding="async"><span>SAILING VOYAGE <b>18</b></span></button>
+    <button class="anime-art-card tilt-card" data-reveal data-image="/assets/anime-extra/anime-lavender-dream.webp" data-caption="LAVENDER DREAM · Cô gái giữa cánh đồng hoa tím"><img src="/assets/anime-extra/anime-lavender-dream.webp" alt="Cô gái giữa cánh đồng hoa tím" loading="lazy" decoding="async"><span>LAVENDER DREAM <b>19</b></span></button>
+    <button class="anime-art-card tilt-card" data-reveal data-image="/assets/anime-extra/anime-snow-expedition.webp" data-caption="SNOW EXPEDITION · Hành trình qua rừng tuyết trắng"><img src="/assets/anime-extra/anime-snow-expedition.webp" alt="Hành trình qua rừng tuyết trắng" loading="lazy" decoding="async"><span>SNOW EXPEDITION <b>20</b></span></button>
+    <button class="anime-art-card tilt-card" data-reveal data-image="/assets/anime-extra/anime-palace-gate.webp" data-caption="PALACE GATE · Nữ kiếm sĩ trước cổng cung điện cổ"><img src="/assets/anime-extra/anime-palace-gate.webp" alt="Nữ kiếm sĩ trước cổng cung điện cổ" loading="lazy" decoding="async"><span>PALACE GATE <b>21</b></span></button>
+    <button class="anime-art-card tilt-card" data-reveal data-image="/assets/anime-extra/anime-mountain-photographer.webp" data-caption="MOUNTAIN VIEW · Nhà nhiếp ảnh trên dãy núi xanh"><img src="/assets/anime-extra/anime-mountain-photographer.webp" alt="Nhà nhiếp ảnh trên dãy núi xanh" loading="lazy" decoding="async"><span>MOUNTAIN VIEW <b>22</b></span></button>
+    <button class="anime-art-card tilt-card" data-reveal data-image="/assets/anime-extra/anime-midnight-study.webp" data-caption="MIDNIGHT STUDY · Nữ sinh học bài dưới ánh trăng"><img src="/assets/anime-extra/anime-midnight-study.webp" alt="Nữ sinh học bài dưới ánh trăng" loading="lazy" decoding="async"><span>MIDNIGHT STUDY <b>23</b></span></button>
    </div>
    <div class="anime-footnote"><span class="status-light"></span> VIDEO SILENT MODE · AUDIO TRACK REMOVED · ADAPTIVE LAZY LOADING</div>
   </div>
@@ -359,11 +397,11 @@ button:active,a:active{filter:brightness(.97)}
    <div class="form-field full" id="lessonField" style="display:none"><label for="lessonSelect">Chọn bài học</label><select id="lessonSelect"></select></div>
    <div class="form-field full"><label for="levelSelect">Mức độ đề</label><select id="levelSelect"><option value="advanced" selected>Khá – giỏi · Phân hóa rõ</option><option value="mixed">Kết hợp · Cơ bản đến vận dụng</option></select></div>
   </div>
-  <div class="lounge-audio"><div><strong>ÂM THANH PHÒNG HỌC</strong><small>Nhạc nền nguyên bản · hiệu ứng thao tác · video anime đã tắt tiếng</small></div><div class="lounge-audio-actions"><button type="button" class="audio-action" id="loungeMusicButton" aria-pressed="false" onclick="toggleMusic()">♫ MUSIC TẮT</button><button type="button" class="audio-action" id="loungeSfxButton" aria-pressed="true" onclick="toggleSfx()">✧ EFFECTS BẬT</button></div><label class="volume-row" for="volumeControl"><span>ÂM LƯỢNG</span><input id="volumeControl" type="range" min="0" max="100" value="34" oninput="setAudioVolume(this.value)"><b id="volumeLabel">34%</b></label><div class="local-track-row"><button type="button" class="audio-action" onclick="document.getElementById('localMusicFile').click()">CHỌN NHẠC RIÊNG</button><button type="button" class="audio-action" onclick="restoreAmbientMusic()">NHẠC STUDY ATELIER</button><span id="localTrackName">Dùng nhạc nền Study Atelier</span></div></div><div class="setup-summary" id="setupSummary">Đề gồm trắc nghiệm, nhận định đúng / sai và trả lời ngắn. Mỗi lựa chọn được chấm ngay và khóa lại; câu trả lời ngắn có bước đối chiếu riêng.</div>
+  <div class="lounge-audio"><div><strong>ÂM THANH PHÒNG HỌC</strong><small>Nhạc nền nguyên bản · hiệu ứng thao tác · video anime đã tắt tiếng</small></div><div class="lounge-audio-actions"><button type="button" class="audio-action" id="loungeMusicButton" aria-pressed="false" onclick="toggleMusic()">♫ MUSIC TẮT</button><button type="button" class="audio-action" id="loungeSfxButton" aria-pressed="true" onclick="toggleSfx()">✧ EFFECTS BẬT</button></div><label class="volume-row" for="volumeControl"><span>ÂM LƯỢNG</span><input id="volumeControl" type="range" min="0" max="100" value="34" oninput="setAudioVolume(this.value)"><b id="volumeLabel">34%</b></label><div class="local-track-row"><button type="button" class="audio-action" onclick="document.getElementById('localMusicFile').click()">CHỌN NHẠC RIÊNG</button><button type="button" class="audio-action" onclick="restoreAmbientMusic()">KHÔI PHỤC NHẠC REMIX</button><span id="localTrackName">KituChat Remix · nhạc nền mặc định</span></div></div><div class="setup-summary" id="setupSummary">Đề gồm trắc nghiệm, nhận định đúng / sai và trả lời ngắn. Mỗi lựa chọn được chấm ngay và khóa lại; câu trả lời ngắn có bước đối chiếu riêng.</div>
   <div class="dialog-actions"><button class="btn-quiet" onclick="closeSetup()">QUAY LẠI</button><button class="btn-dark" onclick="startExam()">TẠO ĐỀ & VÀO THI ↗</button></div>
  </div>
 </div>
-<input id="localMusicFile" type="file" accept="audio/mpeg,.mp3,audio/*" hidden onchange="loadLocalMusic(event)"><audio id="localMusic" src="/assets/audio/study-theme.mp3" autoplay loop playsinline preload="auto"></audio>
+<input id="localMusicFile" type="file" accept="audio/mpeg,.mp3,audio/*" hidden onchange="loadLocalMusic(event)"><audio id="localMusic" src="/assets/audio/kituchat-remix-2m57.mp3" autoplay loop playsinline preload="auto"></audio>
 
 <div class="exam-app" id="examApp">
  <header class="exam-top"><div class="exam-brand"><div class="exam-mark">M</div><div><strong>STUDY ATELIER</strong><small>PHÒNG THI CUỐI HỌC KỲ I</small></div></div><div class="exam-top-center" id="examCode">MÃ ĐỀ · SA-0801</div><div class="exam-top-right"><button class="fullscreen-btn" onclick="toggleFullscreen()">TOÀN MÀN HÌNH</button><div class="timer" id="timer">60:00</div><button class="exit-exam" onclick="askExit()">THOÁT</button></div></header>
@@ -815,7 +853,7 @@ if(canvas){
   let pointerX=0,pointerY=0,targetX=0,targetY=0,down=false,lastX=0,lastY=0;canvas.addEventListener('pointermove',e=>{const r=canvas.getBoundingClientRect();pointerX=(e.clientX-r.left)/r.width-.5;pointerY=(e.clientY-r.top)/r.height-.5;if(down){targetY+=(e.clientX-lastX)*.004;targetX+=(e.clientY-lastY)*.003;}lastX=e.clientX;lastY=e.clientY;});canvas.addEventListener('pointerdown',e=>{down=true;lastX=e.clientX;lastY=e.clientY;canvas.setPointerCapture?.(e.pointerId);});canvas.addEventListener('pointerup',()=>down=false);canvas.addEventListener('pointerleave',()=>down=false);
   function resize(){const w=canvas.clientWidth||600,h=canvas.clientHeight||420;camera.aspect=w/h;camera.updateProjectionMatrix();renderer.setSize(w,h,false);}
   new ResizeObserver(resize).observe(canvas);
-  function renderLoop(now){raf=requestAnimationFrame(renderLoop);if(!rafVisible||document.hidden)return;if(now-lastFrame<32)return;lastFrame=now;const time=now*.00045;root.rotation.y+=(targetY-root.rotation.y)*.04;root.rotation.x+=(targetX-root.rotation.x)*.04;root.rotation.y+=Math.sin(time*.7)*.0008;globe.rotation.y+=.0018;globe.rotation.z=Math.sin(time)*.025;compass.rotation.y=Math.sin(time*.85)*.07;particles.rotation.y+=.00055;camera.position.x+=(pointerX*.22-camera.position.x)*.015;camera.position.y+=(1.2-pointerY*.12-camera.position.y)*.015;camera.lookAt(0,-.05,0);renderer.render(scene,camera);}
+  function renderLoop(now){raf=requestAnimationFrame(renderLoop);if(!rafVisible||document.hidden||document.getElementById('setupOverlay')?.classList.contains('show')||document.getElementById('examApp')?.classList.contains('active'))return;if(now-lastFrame<32)return;lastFrame=now;const time=now*.00045;root.rotation.y+=(targetY-root.rotation.y)*.04;root.rotation.x+=(targetX-root.rotation.x)*.04;root.rotation.y+=Math.sin(time*.7)*.0008;globe.rotation.y+=.0018;globe.rotation.z=Math.sin(time)*.025;compass.rotation.y=Math.sin(time*.85)*.07;particles.rotation.y+=.00055;camera.position.x+=(pointerX*.22-camera.position.x)*.015;camera.position.y+=(1.2-pointerY*.12-camera.position.y)*.015;camera.lookAt(0,-.05,0);renderer.render(scene,camera);}
   const io=new IntersectionObserver(entries=>{rafVisible=entries[0].isIntersecting;},{threshold:.01});io.observe(canvas);document.addEventListener('visibilitychange',()=>{rafVisible=!document.hidden&&canvas.getBoundingClientRect().bottom>0&&canvas.getBoundingClientRect().top<innerHeight;});raf=requestAnimationFrame(renderLoop);
   window.addEventListener('beforeunload',()=>{if(raf)cancelAnimationFrame(raf);renderer.dispose();});
  }catch(err){console.warn('3D scene fallback:',err);canvas.style.display='none';}
@@ -841,134 +879,152 @@ if(canvas){
 </script>
 
 
-<script id="atelier-mobile-flow-repair">
-(()=> {
- const $id=id=>document.getElementById(id);
- const audio=$id('localMusic'), file=$id('localMusicFile'), player=$id('atelierPlayer');
- const status=$id('atelierPlayerStatus'), play=$id('atelierPlayMusic'), stop=$id('atelierStopMusic'), seek=$id('atelierSeek');
- const choose=$id('atelierChooseMusic'), vol=$id('atelierVolume'), volLabel=$id('atelierVolumeLabel');
- let objectUrl='';
- const clock=n=>{if(!Number.isFinite(n))return '0:00';const m=Math.floor(n/60),s=Math.floor(n%60);return m+':'+String(s).padStart(2,'0');};
- function updatePlayer(){
-  if(!audio||!player)return;
-  const ready=!!audio.src;
-  play.disabled=!ready;stop.disabled=!ready;seek.disabled=!ready||!Number.isFinite(audio.duration);
-  play.textContent=audio.paused?'PHÁT NHẠC':'TẠM DỪNG';
-  player.classList.toggle('is-playing',!audio.paused&&!audio.ended);
-  const m=$id('musicToggle');if(m){m.setAttribute('aria-pressed',String(!audio.paused));m.title=ready?(audio.paused?'Phát nhạc':'Tạm dừng nhạc'):'Chọn tệp MP3';}
-  const lounge=$id('loungeMusicButton');if(lounge)lounge.textContent='♫ MUSIC '+(ready&&!audio.paused?'BẬT':'TẮT');
-  if(audio.duration&&Number.isFinite(audio.duration)){seek.value=String(Math.round(audio.currentTime/audio.duration*1000));$id('atelierDuration').textContent=clock(audio.duration);}
-  $id('atelierCurrentTime').textContent=clock(audio.currentTime||0);
- }
- function showStatus(t){if(status)status.textContent=t;}
- function openPicker(){if(player)player.scrollIntoView({behavior:'smooth',block:'nearest'});if(file)file.click();}
- async function playPause(){
+<script id="atelier-v7-runtime">
+(()=>{
+ const $=id=>document.getElementById(id);
+ const modal=$('setupOverlay'),dialog=modal?.querySelector('.dialog');
+ const home=$('homeApp'),examApp=$('examApp'),audio=$('localMusic');
+ let preferredPlay=localStorage.getItem('atelier_music_preferred')!=='off';
+ let unlocked=false,userPaused=false,objectUrl='',playerTimer=0;
+ const defaultTrack='/assets/audio/kituchat-remix-2m57.mp3';
+ const status=$('atelierPlayerStatus');
+ const fmt=n=>{if(!Number.isFinite(n))return'0:00';return Math.floor(n/60)+':'+String(Math.floor(n%60)).padStart(2,'0');};
+ function paintAudio(){
   if(!audio)return;
-  if(!audio.src){openPicker();return;}
-  if(audio.paused){try{await audio.play();showStatus('ĐANG PHÁT · '+(file&&file.files&&file.files[0]?file.files[0].name:'Nhạc riêng'));}catch(e){showStatus('Đã nạp nhạc. Chạm PHÁT NHẠC để thử lại.');}}
-  else audio.pause();
-  updatePlayer();
+  const playing=!audio.paused&&!audio.ended;
+  const top=$('musicToggle'),lounge=$('loungeMusicButton'),play=$('atelierPlayMusic'),stop=$('atelierStopMusic');
+  if(top){top.setAttribute('aria-pressed',String(playing));top.innerHTML='♫ <span>'+(playing?'NHẠC BẬT':'NHẠC TẮT')+'</span>';top.title=playing?'Tạm dừng nhạc':'Phát nhạc';}
+  if(lounge){lounge.setAttribute('aria-pressed',String(playing));lounge.textContent='♫ MUSIC '+(playing?'BẬT':'TẮT');}
+  if(play)play.textContent=playing?'TẠM DỪNG':'PHÁT NHẠC';
+  if(stop)stop.disabled=!audio.src;
+  const player=$('atelierPlayer');if(player)player.classList.toggle('is-playing',playing);
+  if(status&&audio.src){const name=audio.dataset.trackName||'KituChat Remix';if(status.dataset.mode!=='custom')status.textContent=(playing?'ĐANG PHÁT · ':'SẴN SÀNG · ')+name+' · '+fmt(audio.duration||177.45);}
+  const current=$('atelierCurrentTime'),duration=$('atelierDuration'),seek=$('atelierSeek');
+  if(current)current.textContent=fmt(audio.currentTime||0);
+  if(duration)duration.textContent=fmt(audio.duration||177.45);
+  if(seek&&Number.isFinite(audio.duration)&&audio.duration>0){seek.disabled=false;seek.value=String(Math.round(audio.currentTime/audio.duration*1000));}
  }
- if(choose)choose.addEventListener('click',openPicker);
- if(play)play.addEventListener('click',playPause);
- if(stop)stop.addEventListener('click',()=>{audio.pause();audio.currentTime=0;updatePlayer();showStatus('Đã dừng · Có thể phát lại bất cứ lúc nào.');});
- if(seek)seek.addEventListener('input',()=>{if(audio.duration)audio.currentTime=(Number(seek.value)/1000)*audio.duration;updatePlayer();});
- if(vol){const saved=Number(localStorage.getItem('atelier_personal_volume')||55);vol.value=String(saved);audio.volume=saved/100;volLabel.textContent=saved+'%';vol.addEventListener('input',()=>{audio.volume=Number(vol.value)/100;volLabel.textContent=vol.value+'%';localStorage.setItem('atelier_personal_volume',vol.value);const old=$id('volumeControl');if(old)old.value=vol.value;});}
- if(audio){
-  ['play','pause','ended','loadedmetadata','timeupdate','durationchange'].forEach(ev=>audio.addEventListener(ev,updatePlayer));
-  audio.addEventListener('error',()=>showStatus('Không đọc được tệp âm thanh này. Hãy chọn lại MP3.'));
+ async function startMusic(fromGesture=false){
+  if(!audio)return false;
+  if(fromGesture)unlocked=true;
+  if(!preferredPlay||userPaused)return false;
+  try{await audio.play();paintAudio();return true;}
+  catch(error){
+   if(status){status.dataset.mode='hint';status.textContent='Nhạc đã sẵn sàng · Chạm nút ♫ để bật âm thanh';}
+   paintAudio();return false;
+  }
  }
- const oldLoad=window.loadLocalMusic;
- window.loadLocalMusic=function(ev){
-  const f=ev&&ev.target&&ev.target.files&&ev.target.files[0];if(!f)return;
-  if(!String(f.type||'').includes('audio')&&!f.name.toLowerCase().endsWith('.mp3')){showStatus('Tệp chưa phải định dạng âm thanh.');return;}
-  try{if(typeof oldLoad==='function')oldLoad(ev);else{if(objectUrl)URL.revokeObjectURL(objectUrl);objectUrl=URL.createObjectURL(f);audio.src=objectUrl;}}
-  catch(err){if(objectUrl)URL.revokeObjectURL(objectUrl);objectUrl=URL.createObjectURL(f);audio.src=objectUrl;}
-  audio.volume=Number(vol&&vol.value||55)/100;
-  showStatus('ĐÃ NẠP · '+f.name+' · nhấn PHÁT NHẠC');
-  updatePlayer();
-  audio.play().then(()=>{showStatus('ĐANG PHÁT · '+f.name);updatePlayer();}).catch(()=>{showStatus('ĐÃ NẠP · '+f.name+' · nhấn PHÁT NHẠC');updatePlayer();});
-  if(player)player.classList.add('is-loaded');
+ function setVolume(v){
+  const n=Math.max(0,Math.min(100,Number(v)||0));if(audio)audio.volume=n/100;
+  localStorage.setItem('atelier_music_volume',String(n));
+  const label=$('volumeLabel');if(label)label.textContent=Math.round(n)+'%';
+  const playerVolume=$('atelierVolume');if(playerVolume)playerVolume.value=String(n);
+  const playerLabel=$('atelierVolumeLabel');if(playerLabel)playerLabel.textContent=Math.round(n)+'%';
+ }
+ window.setAudioVolume=setVolume;
+ window.syncAudioButtons=paintAudio;
+ window.toggleMusic=async()=>{
+  if(!audio)return;
+  if(!audio.src){audio.src=defaultTrack;audio.load();}
+  if(!audio.paused){userPaused=true;preferredPlay=false;localStorage.setItem('atelier_music_preferred','off');audio.pause();}
+  else{userPaused=false;preferredPlay=true;localStorage.setItem('atelier_music_preferred','on');await startMusic(true);}
+  paintAudio();
  };
- window.toggleMusic=playPause;
- const topMusic=$id('musicToggle');if(topMusic){topMusic.removeAttribute('onclick');topMusic.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();playPause();});}
- const loungeMusic=$id('loungeMusicButton');if(loungeMusic){loungeMusic.removeAttribute('onclick');loungeMusic.addEventListener('click',e=>{e.preventDefault();playPause();});}
- if(file)file.accept='audio/mpeg,.mp3,audio/*';
- updatePlayer();
-
- document.addEventListener('pointerup',e=>{const b=e.target.closest('button,a,[role="button"]');if(b&&e.pointerType!=='keyboard')setTimeout(()=>{if(document.activeElement===b)b.blur();},80);},{passive:true});
+ window.loadLocalMusic=ev=>{
+  const file=ev?.target?.files?.[0];if(!file)return;
+  if(!file.type.startsWith('audio/')&&!/\.mp3$/i.test(file.name)){if(status)status.textContent='Tệp không phải định dạng âm thanh.';return;}
+  if(objectUrl)URL.revokeObjectURL(objectUrl);
+  objectUrl=URL.createObjectURL(file);audio.src=objectUrl;audio.dataset.trackName=file.name;audio.load();
+  preferredPlay=true;userPaused=false;localStorage.setItem('atelier_music_preferred','on');
+  if(status){status.dataset.mode='custom';status.textContent='ĐÃ NẠP · '+file.name;}
+  startMusic(true);
+ };
+ window.restoreAmbientMusic=()=>{
+  if(objectUrl){URL.revokeObjectURL(objectUrl);objectUrl='';}
+  audio.src=defaultTrack;audio.dataset.trackName='KituChat Remix';audio.load();
+  preferredPlay=true;userPaused=false;localStorage.setItem('atelier_music_preferred','on');startMusic(true);
+ };
+ $('atelierChooseMusic')?.addEventListener('click',()=> $('localMusicFile')?.click());
+ $('atelierPlayMusic')?.addEventListener('click',()=>window.toggleMusic());
+ $('atelierStopMusic')?.addEventListener('click',()=>{if(audio){audio.pause();audio.currentTime=0;userPaused=true;preferredPlay=false;localStorage.setItem('atelier_music_preferred','off');paintAudio();}});
+ $('atelierSeek')?.addEventListener('input',e=>{if(audio?.duration)audio.currentTime=audio.duration*Number(e.target.value)/1000;paintAudio();});
+ const savedVolume=Number(localStorage.getItem('atelier_music_volume')||34);
+ setVolume(savedVolume);
+ if(audio){
+  audio.src=defaultTrack;audio.dataset.trackName='KituChat Remix · 02:57';audio.autoplay=true;audio.loop=true;audio.preload='auto';audio.playsInline=true;audio.volume=savedVolume/100;audio.load();
+  ['play','pause','ended','timeupdate','loadedmetadata','durationchange','error'].forEach(type=>audio.addEventListener(type,()=>{if(type==='error'&&status){status.dataset.mode='hint';status.textContent='Không tải được tệp nhạc · kiểm tra assets/audio/kituchat-remix-2m57.mp3';}paintAudio();}));
+  // Audible autoplay is attempted immediately; Android Chrome may defer sound until the first real gesture.
+  startMusic(false);
+ }
+ const unlock=e=>{if(e?.target?.closest('#musicToggle,#loungeMusicButton,#atelierPlayMusic'))return;if(!unlocked){unlocked=true;if(preferredPlay&&!userPaused)startMusic(true);}};
+ document.addEventListener('pointerdown',unlock,{capture:true,passive:true});
+ document.addEventListener('keydown',unlock,{capture:true});
+ document.addEventListener('visibilitychange',()=>{if(!document.hidden&&preferredPlay&&!userPaused&&audio?.paused)startMusic(false);});
+ $('atelierVolume')?.addEventListener('input',e=>setVolume(e.target.value));
+ $('volumeControl')?.addEventListener('input',e=>setVolume(e.target.value));
+ $('musicToggle')?.addEventListener('click',e=>{e.preventDefault();e.stopImmediatePropagation();window.toggleMusic();},true);
+ $('loungeMusicButton')?.addEventListener('click',e=>{e.preventDefault();e.stopImmediatePropagation();window.toggleMusic();},true);
 
  const originalOpen=window.openSetup;
  window.openSetup=function(mode='full',lessonId=null){
-  const modal=$id('setupOverlay');
-  try{if(typeof originalOpen==='function')originalOpen(mode,lessonId);}catch(err){console.error('Study Atelier setup:',err);}
-  if(modal){modal.classList.add('show');modal.setAttribute('aria-hidden','false');document.body.style.overflow='hidden';}
+  try{originalOpen?.(mode,lessonId);}catch(err){console.error('openSetup',err);}
+  if(modal){modal.classList.add('show');modal.setAttribute('aria-hidden','false');}
+  // Do not lock the page scroll: the fixed modal itself is the scroll container on small screens.
+  document.body.style.overflow='';
+  document.documentElement.style.overflowX='hidden';
+  if(dialog)dialog.scrollTop=0;
  };
  const originalClose=window.closeSetup;
  window.closeSetup=function(){
-  try{if(typeof originalClose==='function')originalClose();}catch(err){}
-  const modal=$id('setupOverlay');if(modal){modal.classList.remove('show');modal.setAttribute('aria-hidden','true');}
+  try{originalClose?.();}catch(err){console.error('closeSetup',err);}
+  if(modal){modal.classList.remove('show');modal.setAttribute('aria-hidden','true');}
   document.body.style.overflow='';
  };
-
+ modal?.addEventListener('click',e=>{if(e.target===modal)window.closeSetup();});
+ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&modal?.classList.contains('show'))window.closeSetup();});
  const originalStart=window.startExam;
- function emergencyExamStart(){
-  const scope=$id('scopeSelect')&&$id('scopeSelect').value||'all',requested=Number($id('countSelect')&&$id('countSelect').value||20),mins=Number($id('timeSelect')&&$id('timeSelect').value||30),lesson=null;
-  let pool=bank.filter(q=>(scope==='all'||q.sub===scope));
-  if(!pool.length)pool=bank;
-  const chosen=shuffle(pool).slice(0,Math.min(requested,pool.length)).map((q,i)=>{
-   const opts=shuffle(q.options.map((text,j)=>({text,correct:j===q.answer,note:q.optionNotes&&q.optionNotes[j]||''})));
-   return {...q,uid:q.id+'-safe-'+i,options:opts.map(x=>x.text),answer:opts.findIndex(x=>x.correct),optionNotes:opts.map(x=>x.note)};
-  });
-  if(!chosen.length)throw new Error('Ngân hàng câu hỏi trống.');
-  exam={questions:chosen,answers:{},flags:{},scope,lesson,total:chosen.length,mins,mode:'fallback',level:'advanced',studentName:($id('studentName')&&$id('studentName').value||localStorage.getItem('atelier_student')||'').trim(),shortGrades:{},startedAt:Date.now(),code:'SA-'+String(Math.floor(1000+Math.random()*8999))};
-  exam.shortSubmitted={};currentIndex=0;examFinished=false;remainingSeconds=mins*60;submittedData=null;
-  window.closeSetup();$id('homeApp').classList.add('hidden');$id('examApp').classList.add('active');$id('resultApp').classList.remove('active');document.body.classList.add('exam-mode');
-  $id('examCode').textContent='MÃ ĐỀ · '+exam.code;$id('examTitle').textContent='Đề luyện tập dự phòng';$id('examModeLabel').textContent='MOBILE SAFE MODE · TRẮC NGHIỆM';$id('examSub').textContent=exam.total+' câu · '+mins+' phút · Chạm để chấm ngay và xem giải thích';
-  renderQuestion();renderNav();updateExamStats();updateTimer();clearInterval(timerId);
-  timerId=setInterval(()=>{if(examFinished)return;remainingSeconds--;updateTimer();if(remainingSeconds<=0){clearInterval(timerId);finishExam(true);}},1000);
-  window.scrollTo(0,0);notifyAtelier('Đã mở chế độ thi dự phòng để bạn tiếp tục ôn tập.');
- }
  window.startExam=function(){
-  try{if(typeof originalStart==='function')originalStart();else throw new Error('Không tìm thấy hàm khởi tạo đề.');}
-  catch(err){console.error('Study Atelier startExam:',err);try{emergencyExamStart();}catch(fatal){console.error(fatal);notifyAtelier('Không thể tạo đề: '+(fatal&&fatal.message||'lỗi khởi tạo'));}}
-  if(!$id('examApp')||!$id('examApp').classList.contains('active')){try{emergencyExamStart();}catch(err){console.error(err);notifyAtelier('Không thể mở phòng thi. Vui lòng tải lại trang.');}}
+  const button=modal?.querySelector('.dialog-actions .btn-dark');
+  if(button){button.disabled=true;button.setAttribute('aria-busy','true');}
+  try{
+   if(typeof originalStart!=='function')throw new Error('Không tìm thấy hàm khởi tạo đề.');
+   originalStart();
+   if(!examApp?.classList.contains('active'))throw new Error('Đề chưa được mở. Hãy kiểm tra lựa chọn và thử lại.');
+   document.body.style.overflow='';
+   window.scrollTo({top:0,behavior:'instant'});
+  }catch(err){
+   console.error('startExam failed:',err);
+   try{if(typeof timerId!=='undefined'&&timerId)clearInterval(timerId);}catch(_){}
+   if(examApp)examApp.classList.remove('active');
+   if(home)home.classList.remove('hidden');
+   $('resultApp')?.classList.remove('active');
+   document.body.classList.remove('exam-mode');
+   if(modal){modal.classList.add('show');modal.setAttribute('aria-hidden','false');}
+   document.body.style.overflow='';
+   if(typeof window.notifyAtelier==='function')window.notifyAtelier(err?.message||'Không thể mở đề thi. Hãy thử lại.');
+   else alert(err?.message||'Không thể mở đề thi. Hãy thử lại.');
+  }finally{
+   if(button){button.disabled=false;button.removeAttribute('aria-busy');}
+  }
  };
+ // Stop the expensive 3D loop while the exam or lounge is active; resume only when home is visible again.
+ const canvas=$('atelier3dCanvas'),heroVideo=document.querySelector('.hero-anime-video');
+ const setCanvasVisibility=()=>{
+  const homeVisible=!!home&&!home.classList.contains('hidden')&&!modal?.classList.contains('show')&&!document.hidden;
+  if(canvas){canvas.style.visibility=homeVisible?'visible':'hidden';canvas.style.pointerEvents='none';}
+  if(heroVideo){if(homeVisible){const p=heroVideo.play();if(p&&p.catch)p.catch(()=>{});}else heroVideo.pause();}
+ };
+ const stateObserver=new MutationObserver(setCanvasVisibility);
+ if(home)stateObserver.observe(home,{attributes:true,attributeFilter:['class']});
+ if(examApp)stateObserver.observe(examApp,{attributes:true,attributeFilter:['class']});
+ if(modal)stateObserver.observe(modal,{attributes:true,attributeFilter:['class']});
+ document.addEventListener('visibilitychange',setCanvasVisibility);
+ setCanvasVisibility();
+ paintAudio();
 })();
 </script>
 
-<script id="atelier-autoplay-policy">
-(()=>{
- const audio=document.getElementById('localMusic');
- const status=document.getElementById('atelierPlayerStatus');
- if(!audio)return;
- let startedByGesture=false;
- const setStatus=t=>{if(status)status.textContent=t;};
- const started=()=>{setStatus('ĐANG PHÁT · NHẠC NỀN STUDY ATELIER');const p=document.getElementById('atelierPlayer');if(p)p.classList.add('is-playing');};
- audio.volume=0.55;
- audio.addEventListener('play',started);
- audio.addEventListener('error',()=>setStatus('Chưa tìm thấy tệp nhạc trên máy chủ. Cần thêm study-theme.mp3 vào repository.'));
- function unlock(e){
-  if(startedByGesture)return;
-  const target=e.target;
-  if(target&&target.closest&&target.closest('#musicToggle,.sound-pill,#atelierPlayer'))return;
-  startedByGesture=true;
-  audio.play().then(started).catch(()=>{startedByGesture=false;setStatus('Chạm nút MUSIC để bật nhạc.');});
-  document.removeEventListener('pointerdown',unlock,true);
-  document.removeEventListener('keydown',unlock,true);
- }
- function attemptAutoplay(){
-  audio.play().then(started).catch(()=>{
-   setStatus('Chrome có thể chặn tự phát. Chạm một lần vào trang để bật nhạc.');
-   document.addEventListener('pointerdown',unlock,true);
-   document.addEventListener('keydown',unlock,true);
-  });
- }
- if(document.readyState==='complete'||document.readyState==='interactive')attemptAutoplay();
- else document.addEventListener('DOMContentLoaded',attemptAutoplay,{once:true});
- window.addEventListener('pageshow',()=>{if(audio.paused&&!startedByGesture)attemptAutoplay();});
-})();
-</script>
+
 
 </body>
 </html>
