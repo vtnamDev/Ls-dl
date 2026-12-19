@@ -881,90 +881,101 @@ if(canvas){
 
 <script id="atelier-v7-runtime">
 (()=>{
- const $=id=>document.getElementById(id);
- const modal=$('setupOverlay'),dialog=modal?.querySelector('.dialog');
- const home=$('homeApp'),examApp=$('examApp'),audio=$('localMusic');
- let preferredPlay=localStorage.getItem('atelier_music_preferred')!=='off';
- let unlocked=false,userPaused=false,objectUrl='',playerTimer=0;
+ const $=id=>document.getElementById(id),modal=$('setupOverlay'),dialog=modal?.querySelector('.dialog'),home=$('homeApp'),examApp=$('examApp'),audio=$('localMusic'),status=$('atelierPlayerStatus');
  const defaultTrack='/assets/audio/kituchat-remix-2m57.mp3';
- const status=$('atelierPlayerStatus');
- const fmt=n=>{if(!Number.isFinite(n))return'0:00';return Math.floor(n/60)+':'+String(Math.floor(n%60)).padStart(2,'0');};
- function paintAudio(){
+ let unlocked=false,userPaused=false,objectUrl='',volume=Number(localStorage.getItem('atelier_music_volume')||34);
+ const fmt=n=>Number.isFinite(n)?Math.floor(n/60)+':'+String(Math.floor(n%60)).padStart(2,'0'):'0:00';
+ const show=(t,m='normal')=>{if(status){status.textContent=t;status.dataset.mode=m;}};
+ function paint(){
   if(!audio)return;
-  const playing=!audio.paused&&!audio.ended;
+  const audible=!audio.paused&&!audio.ended&&!audio.muted,mutedPlaying=!audio.paused&&!audio.ended&&audio.muted;
   const top=$('musicToggle'),lounge=$('loungeMusicButton'),play=$('atelierPlayMusic'),stop=$('atelierStopMusic');
-  if(top){top.setAttribute('aria-pressed',String(playing));top.innerHTML='♫ <span>'+(playing?'NHẠC BẬT':'NHẠC TẮT')+'</span>';top.title=playing?'Tạm dừng nhạc':'Phát nhạc';}
-  if(lounge){lounge.setAttribute('aria-pressed',String(playing));lounge.textContent='♫ MUSIC '+(playing?'BẬT':'TẮT');}
-  if(play)play.textContent=playing?'TẠM DỪNG':'PHÁT NHẠC';
+  const label=audible?'NHẠC BẬT':mutedPlaying?'CHẠM ĐỂ BẬT':'NHẠC CHỜ';
+  if(top){top.setAttribute('aria-pressed',String(audible));top.innerHTML='♫ <span>'+label+'</span>';top.title=audible?'Tạm dừng nhạc':'Bật nhạc';}
+  if(lounge){lounge.setAttribute('aria-pressed',String(audible));lounge.textContent='♫ MUSIC '+(audible?'BẬT':mutedPlaying?'CHẠM ĐỂ BẬT':'TẮT');}
+  if(play)play.textContent=audible?'TẠM DỪNG':mutedPlaying?'BẬT TIẾNG':'PHÁT NHẠC';
   if(stop)stop.disabled=!audio.src;
-  const player=$('atelierPlayer');if(player)player.classList.toggle('is-playing',playing);
-  if(status&&audio.src){const name=audio.dataset.trackName||'KituChat Remix';if(status.dataset.mode!=='custom')status.textContent=(playing?'ĐANG PHÁT · ':'SẴN SÀNG · ')+name+' · '+fmt(audio.duration||177.45);}
-  const current=$('atelierCurrentTime'),duration=$('atelierDuration'),seek=$('atelierSeek');
-  if(current)current.textContent=fmt(audio.currentTime||0);
-  if(duration)duration.textContent=fmt(audio.duration||177.45);
-  if(seek&&Number.isFinite(audio.duration)&&audio.duration>0){seek.disabled=false;seek.value=String(Math.round(audio.currentTime/audio.duration*1000));}
- }
- async function startMusic(fromGesture=false){
-  if(!audio)return false;
-  if(fromGesture)unlocked=true;
-  if(!preferredPlay||userPaused)return false;
-  try{await audio.play();paintAudio();return true;}
-  catch(error){
-   if(status){status.dataset.mode='hint';status.textContent='Nhạc đã sẵn sàng · Chạm nút ♫ để bật âm thanh';}
-   paintAudio();return false;
+  $('atelierPlayer')?.classList.toggle('is-playing',audible);
+  if(status&&status.dataset.mode!=='custom'&&status.dataset.mode!=='error'){
+   const name=audio.dataset.trackName||'KituChat Remix';
+   show(audible?'ĐANG PHÁT · '+name+' · '+fmt(audio.duration||177.45):mutedPlaying?'NHẠC ĐÃ TẢI · CHẠM BẤT KỲ ĐÂU ĐỂ BẬT TIẾNG':userPaused?'NHẠC ĐANG TẠM DỪNG':'ĐANG CHỜ QUYỀN PHÁT · CHẠM BẤT KỲ ĐÂU ĐỂ BẬT','hint');
   }
+  if($('atelierCurrentTime'))$('atelierCurrentTime').textContent=fmt(audio.currentTime||0);
+  if($('atelierDuration'))$('atelierDuration').textContent=fmt(audio.duration||177.45);
+  if($('atelierSeek')&&Number.isFinite(audio.duration)&&audio.duration>0){$('atelierSeek').disabled=false;$('atelierSeek').value=String(Math.round(audio.currentTime/audio.duration*1000));}
  }
  function setVolume(v){
-  const n=Math.max(0,Math.min(100,Number(v)||0));if(audio)audio.volume=n/100;
-  localStorage.setItem('atelier_music_volume',String(n));
-  const label=$('volumeLabel');if(label)label.textContent=Math.round(n)+'%';
-  const playerVolume=$('atelierVolume');if(playerVolume)playerVolume.value=String(n);
-  const playerLabel=$('atelierVolumeLabel');if(playerLabel)playerLabel.textContent=Math.round(n)+'%';
+  volume=Math.max(0,Math.min(100,Number(v)||0));if(audio)audio.volume=volume/100;
+  localStorage.setItem('atelier_music_volume',String(volume));
+  if($('volumeLabel'))$('volumeLabel').textContent=Math.round(volume)+'%';
+  if($('atelierVolume'))$('atelierVolume').value=String(volume);
+  if($('atelierVolumeLabel'))$('atelierVolumeLabel').textContent=Math.round(volume)+'%';
  }
- window.setAudioVolume=setVolume;
- window.syncAudioButtons=paintAudio;
- window.toggleMusic=async()=>{
+ window.setAudioVolume=setVolume;window.syncAudioButtons=paint;
+ function requestPlay(gesture=false){
+  if(!audio||userPaused&&!gesture)return Promise.resolve(false);
+  if(gesture){unlocked=true;userPaused=false;audio.muted=false;}
+  audio.volume=volume/100;audio.loop=true;
+  let p;try{p=audio.play();}catch(e){p=Promise.reject(e);}
+  return Promise.resolve(p).then(()=>{paint();return true;}).catch(async()=>{
+   if(!gesture&&!unlocked&&!userPaused){
+    audio.muted=true;
+    try{await audio.play();show('NHẠC ĐÃ TẢI · CHẠM BẤT KỲ ĐÂU ĐỂ BẬT TIẾNG','hint');paint();return true;}
+    catch(e){audio.muted=false;show('TRÌNH DUYỆT ĐANG CHẶN TỰ PHÁT · CHẠM BẤT KỲ ĐÂU ĐỂ BẬT NHẠC','hint');paint();return false;}
+   }
+   show('CHẠM VÀO TRANG ĐỂ BẬT NHẠC','hint');paint();return false;
+  });
+ }
+ function unlock(event){
+  if(unlocked||userPaused)return;
+  const target=event?.target;
+  if(target instanceof Element&&target.closest('#musicToggle,#loungeMusicButton,#atelierPlayMusic,#atelierStopMusic'))return;
+  unlocked=true;audio.muted=false;audio.volume=volume/100;
+  requestPlay(true);
+ }
+ function toggleMusic(){
   if(!audio)return;
-  if(!audio.src){audio.src=defaultTrack;audio.load();}
-  if(!audio.paused){userPaused=true;preferredPlay=false;localStorage.setItem('atelier_music_preferred','off');audio.pause();}
-  else{userPaused=false;preferredPlay=true;localStorage.setItem('atelier_music_preferred','on');await startMusic(true);}
-  paintAudio();
- };
- window.loadLocalMusic=ev=>{
-  const file=ev?.target?.files?.[0];if(!file)return;
-  if(!file.type.startsWith('audio/')&&!/\.mp3$/i.test(file.name)){if(status)status.textContent='Tệp không phải định dạng âm thanh.';return;}
-  if(objectUrl)URL.revokeObjectURL(objectUrl);
-  objectUrl=URL.createObjectURL(file);audio.src=objectUrl;audio.dataset.trackName=file.name;audio.load();
-  preferredPlay=true;userPaused=false;localStorage.setItem('atelier_music_preferred','on');
-  if(status){status.dataset.mode='custom';status.textContent='ĐÃ NẠP · '+file.name;}
-  startMusic(true);
+  if(audio.paused||audio.muted){userPaused=false;unlocked=true;audio.muted=false;requestPlay(true);}
+  else{userPaused=true;audio.pause();show('NHẠC ĐANG TẠM DỪNG');paint();}
+ }
+ window.toggleMusic=toggleMusic;
+ window.loadLocalMusic=event=>{
+  const f=event?.target?.files?.[0];if(!f)return;
+  if(!f.type.startsWith('audio/')&&!f.name.toLowerCase().endsWith('.mp3')){show('TỆP KHÔNG PHẢI ÂM THANH','error');return;}
+  if(objectUrl)URL.revokeObjectURL(objectUrl);objectUrl=URL.createObjectURL(f);audio.src=objectUrl;audio.dataset.trackName=f.name;audio.load();userPaused=false;unlocked=true;
+  if($('localTrackName'))$('localTrackName').textContent=f.name+' · đang phát trên thiết bị';show('ĐÃ NẠP · '+f.name,'custom');requestPlay(true);
  };
  window.restoreAmbientMusic=()=>{
   if(objectUrl){URL.revokeObjectURL(objectUrl);objectUrl='';}
-  audio.src=defaultTrack;audio.dataset.trackName='KituChat Remix';audio.load();
-  preferredPlay=true;userPaused=false;localStorage.setItem('atelier_music_preferred','on');startMusic(true);
+  audio.src=defaultTrack;audio.dataset.trackName='KituChat Remix · 02:57';audio.load();userPaused=false;unlocked=true;
+  if($('localTrackName'))$('localTrackName').textContent='KituChat Remix · 02:57';show('ĐANG PHÁT · KituChat Remix');requestPlay(true);
  };
- $('atelierChooseMusic')?.addEventListener('click',()=> $('localMusicFile')?.click());
- $('atelierPlayMusic')?.addEventListener('click',()=>window.toggleMusic());
- $('atelierStopMusic')?.addEventListener('click',()=>{if(audio){audio.pause();audio.currentTime=0;userPaused=true;preferredPlay=false;localStorage.setItem('atelier_music_preferred','off');paintAudio();}});
- $('atelierSeek')?.addEventListener('input',e=>{if(audio?.duration)audio.currentTime=audio.duration*Number(e.target.value)/1000;paintAudio();});
- const savedVolume=Number(localStorage.getItem('atelier_music_volume')||34);
- setVolume(savedVolume);
- if(audio){
-  audio.src=defaultTrack;audio.dataset.trackName='KituChat Remix · 02:57';audio.autoplay=true;audio.loop=true;audio.preload='auto';audio.playsInline=true;audio.volume=savedVolume/100;audio.load();
-  ['play','pause','ended','timeupdate','loadedmetadata','durationchange','error'].forEach(type=>audio.addEventListener(type,()=>{if(type==='error'&&status){status.dataset.mode='hint';status.textContent='Không tải được tệp nhạc · kiểm tra assets/audio/kituchat-remix-2m57.mp3';}paintAudio();}));
-  // Audible autoplay is attempted immediately; Android Chrome may defer sound until the first real gesture.
-  startMusic(false);
+ for(const id of ['musicToggle','loungeMusicButton','atelierPlayMusic']){
+  const el=$(id);if(el){el.removeAttribute('onclick');el.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();toggleMusic();});}
  }
- const unlock=e=>{if(e?.target?.closest('#musicToggle,#loungeMusicButton,#atelierPlayMusic'))return;if(!unlocked){unlocked=true;if(preferredPlay&&!userPaused)startMusic(true);}};
- document.addEventListener('pointerdown',unlock,{capture:true,passive:true});
- document.addEventListener('keydown',unlock,{capture:true});
- document.addEventListener('visibilitychange',()=>{if(!document.hidden&&preferredPlay&&!userPaused&&audio?.paused)startMusic(false);});
+ const stop=$('atelierStopMusic');if(stop){stop.removeAttribute('onclick');stop.addEventListener('click',()=>{userPaused=true;audio.pause();audio.currentTime=0;show('NHẠC ĐANG TẠM DỪNG');paint();});}
+ $('atelierChooseMusic')?.addEventListener('click',()=>$('localMusicFile')?.click());
+ $('atelierSeek')?.addEventListener('input',e=>{if(Number.isFinite(audio.duration))audio.currentTime=audio.duration*Number(e.target.value)/1000;paint();});
  $('atelierVolume')?.addEventListener('input',e=>setVolume(e.target.value));
  $('volumeControl')?.addEventListener('input',e=>setVolume(e.target.value));
- $('musicToggle')?.addEventListener('click',e=>{e.preventDefault();e.stopImmediatePropagation();window.toggleMusic();},true);
- $('loungeMusicButton')?.addEventListener('click',e=>{e.preventDefault();e.stopImmediatePropagation();window.toggleMusic();},true);
-
+ setVolume(volume);
+ if(audio){
+  audio.src=defaultTrack;audio.dataset.trackName='KituChat Remix · 02:57';audio.autoplay=true;audio.loop=true;audio.preload='auto';audio.playsInline=true;audio.muted=false;audio.load();
+  audio.addEventListener('error',()=>{show('KHÔNG TẢI ĐƯỢC MP3 · KIỂM TRA KẾT NỐI','error');paint();});
+  ['play','pause','ended','timeupdate','loadedmetadata','durationchange','volumechange'].forEach(t=>audio.addEventListener(t,paint));
+  requestPlay(false);
+  if(navigator.mediaSession&&window.MediaMetadata){try{
+   navigator.mediaSession.metadata=new MediaMetadata({title:'KituChat Remix',artist:'Study Atelier',album:'Anime Edition · History & Geography 8',artwork:[{src:'/assets/anime-extra/anime-library-study.webp',sizes:'512x512',type:'image/webp'}]});
+   navigator.mediaSession.setActionHandler('play',()=>{userPaused=false;requestPlay(true);});
+   navigator.mediaSession.setActionHandler('pause',()=>{userPaused=true;audio.pause();paint();});
+   navigator.mediaSession.setActionHandler('seekto',d=>{if(Number.isFinite(audio.duration)&&Number.isFinite(d.seekTime))audio.currentTime=d.seekTime;paint();});
+  }catch(e){}}
+ }
+ document.addEventListener('pointerdown',unlock,{capture:true,passive:true});
+ document.addEventListener('keydown',unlock,{capture:true});
+ document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!userPaused&&audio&&(audio.paused||audio.muted)){if(unlocked){audio.muted=false;requestPlay(true);}else requestPlay(false);}});
+ window.addEventListener('pageshow',()=>{if(!userPaused&&audio?.paused){if(unlocked)requestPlay(true);else requestPlay(false);}});
+ paint();
  const originalOpen=window.openSetup;
  window.openSetup=function(mode='full',lessonId=null){
   try{originalOpen?.(mode,lessonId);}catch(err){console.error('openSetup',err);}
