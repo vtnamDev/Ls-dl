@@ -340,6 +340,26 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
 }
 </style>
 
+
+<style id="atelier-v10-atlas-fps">
+#atelier3dCanvas{mix-blend-mode:screen;filter:drop-shadow(0 12px 26px rgba(22,57,39,.18));will-change:contents}
+.hero-photo{perspective:1500px;transform-style:preserve-3d}
+.hero-photo:before{box-shadow:inset 0 0 50px rgba(232,240,220,.08)}
+.photo-caption,.photo-stamp,.photo-chip{transform-style:preserve-3d}
+.photo-caption{animation:atelierCaptionLift 7s ease-in-out infinite}
+@keyframes atelierCaptionLift{0%,100%{transform:translate3d(0,0,24px)}50%{transform:translate3d(0,-5px,36px)}}
+.photo-stamp{animation:atelierSealTurn 9s ease-in-out infinite}
+@keyframes atelierSealTurn{0%,100%{transform:perspective(700px) rotateZ(9deg) rotateY(-18deg) translateY(0)}50%{transform:perspective(700px) rotateZ(-3deg) rotateY(22deg) translateY(-9px)}}
+.anime-world{isolation:isolate}
+.anime-video-card,.anime-art-card{contain:layout paint style}
+@media(hover:hover) and (pointer:fine){
+ .anime-video-card:hover{transform:perspective(1200px) rotateX(2deg) rotateY(-2deg) translateY(-8px)}
+ .anime-art-card:hover{transform:perspective(1100px) rotateX(7deg) rotateY(-7deg) translateY(-10px) scale(1.035)}
+ .anime-art-card:hover img{transform:translateZ(24px) scale(1.09)}
+}
+@media(max-width:700px){#atelier3dCanvas{filter:none}.photo-caption{animation-duration:10s}}
+@media(prefers-reduced-motion:reduce){.photo-caption,.photo-stamp{animation:none!important}}
+</style>
 </head>
 <body>
 <div class="ambient"></div>
@@ -996,8 +1016,8 @@ if(canvas){
  let renderer,scene,camera,root,rafVisible=false,lastFrame=0,raf=null;
  try{
   const mobile=matchMedia('(max-width:700px)').matches;
-  renderer=new THREE.WebGLRenderer({canvas,alpha:true,antialias:!mobile,powerPreference:'low-power',stencil:false,depth:true});
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,mobile?1.2:1.55));
+  renderer=new THREE.WebGLRenderer({canvas,alpha:true,antialias:!mobile,powerPreference:'high-performance',stencil:false,depth:true});
+  const maxDpr=mobile?1.35:2.0;let adaptiveDpr=Math.min(window.devicePixelRatio||1,maxDpr);renderer.setPixelRatio(adaptiveDpr);
   renderer.setSize(canvas.clientWidth||600,canvas.clientHeight||420,false);
   renderer.outputColorSpace=THREE.SRGBColorSpace;
   renderer.toneMapping=THREE.ACESFilmicToneMapping;
@@ -1010,7 +1030,7 @@ if(canvas){
   scene.add(new THREE.HemisphereLight(0xf8f1d9,0x223a32,2.05));
   const key=new THREE.DirectionalLight(0xffe6b3,3.0);key.position.set(-3,5,6);scene.add(key);
   const rim=new THREE.PointLight(0x91bca0,2.2,15);rim.position.set(4,1,3);scene.add(rim);
-  const gold=new THREE.MeshPhysicalMaterial({color:0xb58b4e,metalness:.88,roughness:.24,clearcoat:.8});
+  const gold=new THREE.MeshPhysicalMaterial({color:0xb58b4e,metalness:.78,roughness:.28,clearcoat:.7});
   const deep=new THREE.MeshPhysicalMaterial({color:0x193b31,metalness:.28,roughness:.42,clearcoat:.4});
   const paper=new THREE.MeshPhysicalMaterial({color:0xf0e5c8,roughness:.88,clearcoat:.05});
   const paperEdge=new THREE.MeshStandardMaterial({color:0xd9c9a3,roughness:.92});
@@ -1117,61 +1137,138 @@ if(canvas){
    atelierOrbitNodes.push(node);
   }
 
+
+  // V10: a dimensional atlas unfolds above the book; relief terrain rises from the page.
+  const atelierAtlasExperience=new THREE.Group();
+  atelierAtlasExperience.position.set(0,.34,1.46);
+  atelierAtlasExperience.scale.setScalar(mobile?.92:1);
+  root.add(atelierAtlasExperience);
+
+  const atlasPaperMat=new THREE.MeshStandardMaterial({color:0xe9e0c8,roughness:.86,metalness:.04,side:THREE.DoubleSide});
+  const atlasLeftHinge=new THREE.Group(),atlasRightHinge=new THREE.Group();
+  atelierAtlasExperience.add(atlasLeftHinge,atlasRightHinge);
+  const atlasPageGeo=new THREE.PlaneGeometry(1.62,2.18,1,1);
+  const atlasLeftPage=new THREE.Mesh(atlasPageGeo,atlasPaperMat),atlasRightPage=new THREE.Mesh(atlasPageGeo,atlasPaperMat);
+  atlasLeftPage.position.set(-.81,0,-.025);atlasRightPage.position.set(.81,0,-.025);
+  atlasLeftHinge.add(atlasLeftPage);atlasRightHinge.add(atlasRightPage);
+
+  const atlasPageLineMat=new THREE.LineBasicMaterial({color:0x8a9b7c,transparent:true,opacity:.56});
+  function atlasPageLines(side){
+   const pts=[new THREE.Vector3(side*1.12,.71,.005),new THREE.Vector3(side*.28,.71,.005),new THREE.Vector3(side*1.12,.57,.006),new THREE.Vector3(side*.28,.57,.006),new THREE.Vector3(side*1.12,-.58,.006),new THREE.Vector3(side*.28,-.58,.006)];
+   return new THREE.LineSegments(new THREE.BufferGeometry().setFromPoints(pts),atlasPageLineMat);
+  }
+  atlasLeftHinge.add(atlasPageLines(-1));atlasRightHinge.add(atlasPageLines(1));
+
+  const reliefGeo=new THREE.PlaneGeometry(2.86,1.56,36,22),reliefPos=reliefGeo.attributes.position,reliefColors=[],reliefBase=[];
+  const cLow=new THREE.Color(0x345d49),cMid=new THREE.Color(0x8ca77a),cHigh=new THREE.Color(0xe0c48c),cSnow=new THREE.Color(0xf2ead4),reliefColor=new THREE.Color();
+  function reliefHeight(x,y){
+   const peak=(cx,cy,sx,sy,a)=>a*Math.exp(-(((x-cx)/sx)**2+((y-cy)/sy)**2));
+   return peak(-.78,.12,.32,.38,.32)+peak(-.16,-.18,.5,.26,.24)+peak(.52,.2,.4,.4,.38)+peak(1.02,-.35,.25,.24,.23)+.035*Math.sin(x*7+y*4)*Math.cos(y*8-x*2);
+  }
+  for(let i=0;i<reliefPos.count;i++){
+   const x=reliefPos.getX(i),y=reliefPos.getY(i),z=reliefHeight(x,y),t=THREE.MathUtils.clamp(z/.52,0,1);
+   reliefBase.push(z);reliefPos.setZ(i,z);
+   if(t<.56)reliefColor.copy(cLow).lerp(cMid,t/.56);else if(t<.88)reliefColor.copy(cMid).lerp(cHigh,(t-.56)/.32);else reliefColor.copy(cHigh).lerp(cSnow,(t-.88)/.12);
+   reliefColors.push(reliefColor.r,reliefColor.g,reliefColor.b);
+  }
+  reliefGeo.setAttribute('color',new THREE.Float32BufferAttribute(reliefColors,3));reliefGeo.computeVertexNormals();
+  const reliefMat=new THREE.MeshPhysicalMaterial({vertexColors:true,color:0xffffff,metalness:.18,roughness:.36,clearcoat:.8,clearcoatRoughness:.3,side:THREE.DoubleSide,emissive:0x203a2e,emissiveIntensity:.12});
+  const atlasRelief=new THREE.Mesh(reliefGeo,reliefMat);atlasRelief.position.set(0,.02,.085);atelierAtlasExperience.add(atlasRelief);
+  const reliefWire=new THREE.LineSegments(new THREE.WireframeGeometry(reliefGeo),new THREE.LineBasicMaterial({color:0xd8e8c9,transparent:true,opacity:.2}));
+  reliefWire.position.copy(atlasRelief.position);atelierAtlasExperience.add(reliefWire);
+
+  const atlasBorderMat=new THREE.MeshBasicMaterial({color:0xc5a96c,transparent:true,opacity:.82});
+  const atlasBorders=[new THREE.Mesh(new THREE.BoxGeometry(2.98,.018,.018),atlasBorderMat),new THREE.Mesh(new THREE.BoxGeometry(2.98,.018,.018),atlasBorderMat),new THREE.Mesh(new THREE.BoxGeometry(.018,1.66,.018),atlasBorderMat),new THREE.Mesh(new THREE.BoxGeometry(.018,1.66,.018),atlasBorderMat)];
+  atlasBorders[0].position.set(0,.80,.11);atlasBorders[1].position.set(0,-.76,.11);atlasBorders[2].position.set(-1.48,.02,.11);atlasBorders[3].position.set(1.48,.02,.11);atlasBorders.forEach(x=>atelierAtlasExperience.add(x));
+
+  const atlasRoutePoints=[new THREE.Vector3(-1.28,-.49,.19),new THREE.Vector3(-.88,-.25,.28),new THREE.Vector3(-.52,.21,.43),new THREE.Vector3(-.08,.32,.31),new THREE.Vector3(.34,-.02,.39),new THREE.Vector3(.77,.28,.48),new THREE.Vector3(1.25,.51,.22)];
+  const atlasRouteCurve=new THREE.CatmullRomCurve3(atlasRoutePoints);
+  atelierAtlasExperience.add(new THREE.Mesh(new THREE.TubeGeometry(atlasRouteCurve,64,.012,6,false),new THREE.MeshBasicMaterial({color:0xf3d49a,transparent:true,opacity:.95})));
+  atelierAtlasExperience.add(new THREE.Mesh(new THREE.TubeGeometry(atlasRouteCurve,64,.034,6,false),new THREE.MeshBasicMaterial({color:0x96d9b0,transparent:true,opacity:.15})));
+
+  const atlasMarkers=[];
+  for(let i=0;i<7;i++){
+   const marker=new THREE.Group();
+   const bead=new THREE.Mesh(new THREE.SphereGeometry(.045,14,10),new THREE.MeshPhysicalMaterial({color:i%2?0xe6d09a:0xa8d9bb,metalness:.5,roughness:.2,emissive:i%2?0x624321:0x17432d,emissiveIntensity:.28}));
+   const halo=new THREE.Mesh(new THREE.TorusGeometry(.075,.006,5,24),new THREE.MeshBasicMaterial({color:0xe9d4a6,transparent:true,opacity:.7}));
+   halo.rotation.x=.3;marker.add(bead,halo);marker.position.copy(atlasRouteCurve.getPoint(i/6));atelierAtlasExperience.add(marker);atlasMarkers.push({marker,bead,halo,phase:i*.7});
+  }
+  const atlasScanner=new THREE.Mesh(new THREE.PlaneGeometry(.055,1.7),new THREE.MeshBasicMaterial({color:0xb4f0d1,transparent:true,opacity:.3,side:THREE.DoubleSide,depthWrite:false}));
+  atlasScanner.position.set(-1.42,.02,.17);atelierAtlasExperience.add(atlasScanner);
+  const atlasScannerGlow=new THREE.Mesh(new THREE.PlaneGeometry(.18,1.72),new THREE.MeshBasicMaterial({color:0x75d6ad,transparent:true,opacity:.075,side:THREE.DoubleSide,depthWrite:false}));
+  atlasScannerGlow.position.copy(atlasScanner.position);atelierAtlasExperience.add(atlasScannerGlow);
+  const atlasHalo=new THREE.Mesh(new THREE.TorusGeometry(1.88,.008,5,96),new THREE.MeshBasicMaterial({color:0xb6d4b6,transparent:true,opacity:.42}));
+  atlasHalo.rotation.set(.14,.13,.06);atlasHalo.position.z=-.18;atelierAtlasExperience.add(atlasHalo);
+  const atlasPins=[];
+  for(let i=0;i<3;i++){
+   const pin=new THREE.Mesh(new THREE.ConeGeometry(.036,.24,8),new THREE.MeshStandardMaterial({color:0xb58b4e,metalness:.75,roughness:.25}));
+   pin.position.set(-.83+i*.82,.92,.12);pin.rotation.z=Math.PI;atelierAtlasExperience.add(pin);atlasPins.push(pin);
+  }
+
   let pointerX=0,pointerY=0,targetX=0,targetY=0,down=false,lastX=0,lastY=0;canvas.addEventListener('pointermove',e=>{const r=canvas.getBoundingClientRect();pointerX=(e.clientX-r.left)/r.width-.5;pointerY=(e.clientY-r.top)/r.height-.5;if(down){targetY+=(e.clientX-lastX)*.004;targetX+=(e.clientY-lastY)*.003;}lastX=e.clientX;lastY=e.clientY;});canvas.addEventListener('pointerdown',e=>{down=true;lastX=e.clientX;lastY=e.clientY;canvas.setPointerCapture?.(e.pointerId);});canvas.addEventListener('pointerup',()=>down=false);canvas.addEventListener('pointerleave',()=>down=false);
   function resize(){const w=canvas.clientWidth||600,h=canvas.clientHeight||420;camera.aspect=w/h;camera.updateProjectionMatrix();renderer.setSize(w,h,false);}
   new ResizeObserver(resize).observe(canvas);
-  function renderLoop(now){raf=requestAnimationFrame(renderLoop);if(!rafVisible||document.hidden||document.getElementById('setupOverlay')?.classList.contains('show')||document.getElementById('examApp')?.classList.contains('active'))return;if(now-lastFrame<32)return;lastFrame=now;const time=now*.00045;root.rotation.y+=(targetY-root.rotation.y)*.04;root.rotation.x+=(targetX-root.rotation.x)*.04;root.rotation.y+=Math.sin(time*.7)*.0008;globe.rotation.y+=.0018;globe.rotation.z=Math.sin(time)*.025;compass.rotation.y=Math.sin(time*.85)*.07;
-   // The rings rotate on independent axes, creating a layered orbital assembly.
-   atelierOrbitRingA.rotation.y=time*.42;
-   atelierOrbitRingA.rotation.z=.12+Math.sin(time*.7)*.12;
-   atelierOrbitRingB.rotation.x=.35+time*.24;
-   atelierOrbitRingB.rotation.z=.7-time*.31;
-   atelierOrbitRingC.rotation.y=-time*.58;
-   atelierOrbitRingC.rotation.x=1.45+Math.sin(time*.46)*.16;
-   // The core breathes between a smooth sphere and a softly faceted crystal.
+
+  let lastFrame=0,frameSamples=0,frameTimeEMA=16.7,lastDprChange=0;
+  const minDpr=mobile?.72:.9,maxAdaptiveDpr=Math.min(window.devicePixelRatio||1,maxDpr);
+  function resize(){const w=canvas.clientWidth||600,h=canvas.clientHeight||420;camera.aspect=w/h;camera.updateProjectionMatrix();renderer.setPixelRatio(adaptiveDpr);renderer.setSize(w,h,false);}
+  new ResizeObserver(resize).observe(canvas);
+  function renderLoop(now){
+   raf=requestAnimationFrame(renderLoop);
+   if(!rafVisible||document.hidden||document.getElementById('setupOverlay')?.classList.contains('show')||document.getElementById('examApp')?.classList.contains('active')){lastFrame=0;return;}
+   const frameDelta=lastFrame?Math.min(now-lastFrame,50):16.67,delta=Math.min(frameDelta/16.666,2.4);lastFrame=now;
+   const time=now*.00045,easing=1-Math.pow(.96,delta);
+   root.rotation.y+=(targetY-root.rotation.y)*easing;root.rotation.x+=(targetX-root.rotation.x)*easing;root.rotation.y+=Math.sin(time*.7)*.0008*delta;
+   globe.rotation.y+=.0018*delta;globe.rotation.z=Math.sin(time)*.025;compass.rotation.y=Math.sin(time*.85)*.07;
+   atelierOrbitRingA.rotation.y=time*.42;atelierOrbitRingA.rotation.z=.12+Math.sin(time*.7)*.12;
+   atelierOrbitRingB.rotation.x=.35+time*.24;atelierOrbitRingB.rotation.z=.7-time*.31;atelierOrbitRingC.rotation.y=-time*.58;atelierOrbitRingC.rotation.x=1.45+Math.sin(time*.46)*.16;
    for(let i=0;i<atelierMorphCorePositions.count;i++){
-    const x=atelierMorphCoreBase[i*3],y=atelierMorphCoreBase[i*3+1],z=atelierMorphCoreBase[i*3+2];
-    const len=Math.sqrt(x*x+y*y+z*z)||1,nx=x/len,ny=y/len,nz=z/len;
-    const wave=Math.sin(time*1.35+nx*4.6+ny*3.1+nz*3.8);
-    const secondary=Math.cos(time*.82+nx*2.4-ny*3.7+nz*2.1);
-    const radius=1+wave*.115+secondary*.045;
-    atelierMorphCorePositions.setXYZ(i,x*radius,y*radius,z*radius);
+    const x=atelierMorphCoreBase[i*3],y=atelierMorphCoreBase[i*3+1],z=atelierMorphCoreBase[i*3+2],len=Math.sqrt(x*x+y*y+z*z)||1;
+    const nx=x/len,ny=y/len,nz=z/len,wave=Math.sin(time*1.35+nx*4.6+ny*3.1+nz*3.8),secondary=Math.cos(time*.82+nx*2.4-ny*3.7+nz*2.1);
+    const radius=1+wave*.115+secondary*.045;atelierMorphCorePositions.setXYZ(i,x*radius,y*radius,z*radius);
    }
-   atelierMorphCorePositions.needsUpdate=true;
-   atelierMorphCoreGeo.computeVertexNormals();
-   atelierMorphCoreMat.emissiveIntensity=.2+.12*(.5+.5*Math.sin(time*1.6));
-   atelierMorphCage.rotation.set(time*.18,time*.31,-time*.14);
-   atelierMorphCage.scale.setScalar(.96+.055*Math.sin(time*1.2));
-   // Eight separate cubelets fly inward, lock into a 2×2×2 form, then release again.
-   const assembleWave=.5-.5*Math.cos(time*.56);
-   const assembly=THREE.MathUtils.smoothstep(assembleWave,.12,.88);
+   atelierMorphCorePositions.needsUpdate=true;if((frameSamples&1)===0)atelierMorphCoreGeo.computeVertexNormals();
+   atelierMorphCoreMat.emissiveIntensity=.2+.12*(.5+.5*Math.sin(time*1.6));atelierMorphCage.rotation.set(time*.18,time*.31,-time*.14);atelierMorphCage.scale.setScalar(.96+.055*Math.sin(time*1.2));
+   const assembleWave=.5-.5*Math.cos(time*.56),assembly=THREE.MathUtils.smoothstep(assembleWave,.12,.88);
    atelierAssemblyRig.rotation.set(.12+time*.13,.2+time*.24,-.08+Math.sin(time*.52)*.09);
    for(let i=0;i<8;i++){
-    const from=atelierScatter[i],to=atelierTargets[i];
-    atelierDummy.position.set(
-     from[0]+(to.x-from[0])*assembly,
-     from[1]+(to.y-from[1])*assembly,
-     from[2]+(to.z-from[2])*assembly
-    );
-    const scatterRot=atelierScatterRot[i];
-    atelierDummy.rotation.set(
-     scatterRot.x*(1-assembly)+time*.18*assembly,
-     scatterRot.y*(1-assembly)+time*.22*assembly,
-     scatterRot.z*(1-assembly)+time*.14*assembly
-    );
-    const pulse=1+.045*Math.sin(time*1.8+i*.8);
-    atelierDummy.scale.setScalar(pulse);
-    atelierDummy.updateMatrix();
-    atelierCubelets.setMatrixAt(i,atelierDummy.matrix);
+    const from=atelierScatter[i],to=atelierTargets[i],scatterRot=atelierScatterRot[i];
+    atelierDummy.position.set(from[0]+(to.x-from[0])*assembly,from[1]+(to.y-from[1])*assembly,from[2]+(to.z-from[2])*assembly);
+    atelierDummy.rotation.set(scatterRot.x*(1-assembly)+time*.18*assembly,scatterRot.y*(1-assembly)+time*.22*assembly,scatterRot.z*(1-assembly)+time*.14*assembly);
+    atelierDummy.scale.setScalar(1+.045*Math.sin(time*1.8+i*.8));atelierDummy.updateMatrix();atelierCubelets.setMatrixAt(i,atelierDummy.matrix);
    }
    atelierCubelets.instanceMatrix.needsUpdate=true;
    for(let i=0;i<atelierOrbitNodes.length;i++){
-    const a=time*(.72+i*.13)+i*Math.PI*.5;
-    const radius=.72+(i%2)*.22;
-    atelierOrbitNodes[i].position.set(Math.cos(a)*radius,Math.sin(a*1.12)*.42,Math.sin(a)*radius*.55);
-    atelierOrbitNodes[i].scale.setScalar(.85+.2*Math.sin(time*2+i));
+    const a=time*(.72+i*.13)+i*Math.PI*.5,radius=.72+(i%2)*.22;
+    atelierOrbitNodes[i].position.set(Math.cos(a)*radius,Math.sin(a*1.12)*.42,Math.sin(a)*radius*.55);atelierOrbitNodes[i].scale.setScalar(.85+.2*Math.sin(time*2+i));
    }
-   particles.rotation.y+=.00055;camera.position.x+=(pointerX*.22-camera.position.x)*.015;camera.position.y+=(1.2-pointerY*.12-camera.position.y)*.015;camera.lookAt(0,-.05,0);renderer.render(scene,camera);}
+
+   // Unfold the atlas, lift the relief, and sweep a scanner along the mapped route.
+   const pageCycle=.5+.5*Math.sin(time*.22),openAmount=THREE.MathUtils.smoothstep(pageCycle,.12,.88),fold=(1-openAmount)*.92;
+   atlasLeftHinge.rotation.y=-fold;atlasRightHinge.rotation.y=fold;
+   atlasLeftHinge.rotation.z=-.025+Math.sin(time*.28)*.018;atlasRightHinge.rotation.z=.025-Math.sin(time*.28)*.018;
+   const reliefPulse=.5+.5*Math.sin(time*.74);atlasRelief.scale.z=.92+.12*reliefPulse;reliefWire.scale.z=atlasRelief.scale.z;
+   atlasRelief.rotation.z=Math.sin(time*.23)*.018;reliefWire.rotation.z=atlasRelief.rotation.z;
+   atelierAtlasExperience.rotation.y=Math.sin(time*.31)*.075;atelierAtlasExperience.rotation.x=.12+Math.sin(time*.25)*.025;
+   atelierAtlasExperience.position.y=.34+Math.sin(time*.82)*.055;
+   atlasScanner.position.x=-1.4+((time*.34)%2.8);atlasScannerGlow.position.x=atlasScanner.position.x;atlasScannerGlow.material.opacity=.045+.045*(.5+.5*Math.sin(time*2));
+   atlasHalo.rotation.z=time*.055;atlasHalo.rotation.y=.13+Math.sin(time*.4)*.16;
+   for(let i=0;i<atlasMarkers.length;i++){
+    const item=atlasMarkers[i],pulse=.85+.24*Math.sin(time*2.1+item.phase);
+    item.marker.scale.setScalar(pulse);item.halo.rotation.z=time*.75+item.phase;item.bead.material.emissiveIntensity=.16+.3*(.5+.5*Math.sin(time*2+item.phase));
+   }
+   atlasPins.forEach((pin,i)=>{pin.position.z=.12+.045*Math.sin(time*1.8+i);pin.rotation.y=time*.3+i*.7;});
+   particles.rotation.y+=.00055*delta;
+   const cameraEase=1-Math.pow(.985,delta);camera.position.x+=(pointerX*.22-camera.position.x)*cameraEase;camera.position.y+=(1.2-pointerY*.12-camera.position.y)*cameraEase;camera.lookAt(0,-.05,0);
+   const frameStart=performance.now();renderer.render(scene,camera);const renderCost=performance.now()-frameStart;
+   frameTimeEMA=frameTimeEMA*.9+Math.max(renderCost,frameDelta)*.1;frameSamples++;
+   if(frameSamples%45===0&&now-lastDprChange>900){
+    let nextDpr=adaptiveDpr;
+    if(frameTimeEMA>18.5)nextDpr=Math.max(minDpr,adaptiveDpr*.9);
+    else if(frameTimeEMA<11.5)nextDpr=Math.min(maxAdaptiveDpr,adaptiveDpr+.06);
+    if(Math.abs(nextDpr-adaptiveDpr)>.025){adaptiveDpr=nextDpr;renderer.setPixelRatio(adaptiveDpr);renderer.setSize(canvas.clientWidth||600,canvas.clientHeight||420,false);lastDprChange=now;}
+   }
+  }
   const io=new IntersectionObserver(entries=>{rafVisible=entries[0].isIntersecting;},{threshold:.01});io.observe(canvas);document.addEventListener('visibilitychange',()=>{rafVisible=!document.hidden&&canvas.getBoundingClientRect().bottom>0&&canvas.getBoundingClientRect().top<innerHeight;});raf=requestAnimationFrame(renderLoop);
   window.addEventListener('beforeunload',()=>{if(raf)cancelAnimationFrame(raf);renderer.dispose();});
  }catch(err){console.warn('3D scene fallback:',err);canvas.style.display='none';}
