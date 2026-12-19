@@ -293,6 +293,53 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
 }
 @media(prefers-reduced-motion:reduce){#atelierPlayer .atelier-player-launch{transition:none}}
 </style>
+
+<style id="atelier-v9-morph-motion">
+.hero-art{perspective:1350px;transform-style:preserve-3d}
+.hero-photo{transform-style:preserve-3d}
+#atelier3dCanvas{cursor:grab;mix-blend-mode:screen;filter:drop-shadow(0 8px 18px rgba(23,55,39,.12))}
+#atelier3dCanvas:active{cursor:grabbing}
+.photo-stamp{transform-style:preserve-3d;backface-visibility:hidden;animation:atelierStampOrbit 8.5s ease-in-out infinite}
+.photo-chip{transform-style:preserve-3d;animation:atelierChipFloat 6.8s ease-in-out infinite}
+.hero-art:after{transform-origin:center;animation:atelierHaloTurn 24s linear infinite}
+.art-orbit{transform-style:preserve-3d;animation:atelierOrbitSpin 12s linear infinite}
+@keyframes atelierStampOrbit{
+ 0%,100%{transform:perspective(500px) rotateZ(9deg) rotateY(-12deg) translateY(0)}
+ 50%{transform:perspective(500px) rotateZ(-4deg) rotateY(17deg) translateY(-7px)}
+}
+@keyframes atelierChipFloat{
+ 0%,100%{transform:rotate(-4deg) translate3d(0,0,0)}
+ 50%{transform:rotate(2deg) translate3d(4px,-9px,18px)}
+}
+@keyframes atelierHaloTurn{
+ from{transform:rotate(0deg) scale(1)}
+ to{transform:rotate(360deg) scale(1.04)}
+}
+@keyframes atelierOrbitSpin{
+ from{transform:rotate(0deg) rotateX(8deg)}
+ to{transform:rotate(360deg) rotateX(8deg)}
+}
+.anime-video-card{perspective:1100px}
+.anime-video-frame{transform-style:preserve-3d;backface-visibility:hidden;transition:transform .55s cubic-bezier(.16,1,.3,1),box-shadow .45s}
+.anime-art-card{transform-style:preserve-3d;backface-visibility:hidden;transition:transform .58s cubic-bezier(.16,1,.3,1),box-shadow .4s,border-color .35s}
+@media(hover:hover) and (pointer:fine){
+ .anime-video-card:hover .anime-video-frame{transform:translateZ(14px) perspective(1100px) rotateX(5deg) rotateY(-4deg) scale(1.015);box-shadow:0 30px 62px rgba(0,0,0,.32),0 0 30px rgba(159,190,166,.12)}
+ .anime-art-card:hover{transform:perspective(1000px) rotateX(6deg) rotateY(-5deg) translateY(-8px) scale(1.025)}
+ .mode-card:hover,.path-card:hover{transform:perspective(1050px) rotateX(2deg) rotateY(-1.5deg) translateY(-7px) translateZ(8px)}
+}
+@media(max-width:700px){
+ #atelier3dCanvas{filter:none}
+ .photo-stamp{animation-duration:11s}
+ .photo-chip{animation-duration:9s}
+ .anime-video-card:hover .anime-video-frame,.anime-art-card:hover{transform:none}
+}
+@media(prefers-reduced-motion:reduce){
+ #atelier3dCanvas{filter:none}
+ .photo-stamp,.photo-chip,.hero-art:after,.art-orbit{animation:none!important}
+ .anime-video-frame,.anime-art-card{transition:none!important}
+}
+</style>
+
 </head>
 <body>
 <div class="ambient"></div>
@@ -991,10 +1038,140 @@ if(canvas){
   const pin=new THREE.Mesh(new THREE.SphereGeometry(.055,16,12),gold);pin.position.y=.15;compass.add(pin);
   for(let i=0;i<24;i++){const dot=new THREE.Mesh(new THREE.SphereGeometry(.018,8,6),gold);const a=i/24*Math.PI*2;dot.position.set(Math.cos(a)*.35,.105,Math.sin(a)*.35);compass.add(dot);}
   const dustGeo=new THREE.BufferGeometry(),dustCount=95,dust=new Float32Array(dustCount*3);for(let i=0;i<dustCount;i++){dust[i*3]=(Math.random()-.5)*7;dust[i*3+1]=(Math.random()-.5)*4;dust[i*3+2]=(Math.random()-.5)*3;}dustGeo.setAttribute('position',new THREE.BufferAttribute(dust,3));const dustMat=new THREE.PointsMaterial({color:0xf4d99f,size:.022,transparent:true,opacity:.62,sizeAttenuation:true});const particles=new THREE.Points(dustGeo,dustMat);root.add(particles);
+
+  // V9 MOTION SYSTEM: 8-piece assembly, morphing core, triple orbital rings.
+  // Low-poly meshes and one InstancedMesh keep the extra work modest on mobile.
+  const atelierMorphAssemblyRig=new THREE.Group();
+  atelierMorphAssemblyRig.position.set(.08,.96,1.18);
+  atelierMorphAssemblyRig.scale.setScalar(mobile?.82:1);
+  root.add(atelierMorphAssemblyRig);
+
+  const atelierMorphCoreGeo=new THREE.SphereGeometry(.265,20,14);
+  const atelierMorphCorePositions=atelierMorphCoreGeo.attributes.position;
+  const atelierMorphCoreBase=new Float32Array(atelierMorphCorePositions.array);
+  const atelierMorphCoreMat=new THREE.MeshPhysicalMaterial({
+   color:0x8dbfa1,emissive:0x214a38,emissiveIntensity:.26,
+   metalness:.28,roughness:.2,clearcoat:1,clearcoatRoughness:.16,
+   transparent:true,opacity:.86
+  });
+  const atelierMorphCore=new THREE.Mesh(atelierMorphCoreGeo,atelierMorphCoreMat);
+  atelierMorphCore.position.z=-.16;
+  atelierMorphAssemblyRig.add(atelierMorphCore);
+
+  const atelierMorphCage=new THREE.Mesh(
+   new THREE.IcosahedronGeometry(.48,1),
+   new THREE.MeshBasicMaterial({color:0xd0b77f,wireframe:true,transparent:true,opacity:.48})
+  );
+  atelierMorphCage.position.z=-.14;
+  atelierMorphAssemblyRig.add(atelierMorphCage);
+
+  const atelierOrbitRingA=new THREE.Mesh(new THREE.TorusGeometry(.72,.012,6,72),gold);
+  atelierOrbitRingA.rotation.set(1.12,.2,.12);
+  atelierMorphAssemblyRig.add(atelierOrbitRingA);
+  const atelierOrbitRingB=new THREE.Mesh(new THREE.TorusGeometry(.91,.008,6,72),new THREE.MeshStandardMaterial({color:0x91b99b,metalness:.62,roughness:.28,transparent:true,opacity:.82}));
+  atelierOrbitRingB.rotation.set(.35,1.05,.7);
+  atelierMorphAssemblyRig.add(atelierOrbitRingB);
+  const atelierOrbitRingC=new THREE.Mesh(new THREE.TorusGeometry(.57,.009,6,64),new THREE.MeshBasicMaterial({color:0xe8d4a7,transparent:true,opacity:.62}));
+  atelierOrbitRingC.rotation.set(1.45,.3,.9);
+  atelierMorphAssemblyRig.add(atelierOrbitRingC);
+
+  const atelierAssemblyRig=new THREE.Group();
+  atelierAssemblyRig.position.z=.23;
+  atelierMorphAssemblyRig.add(atelierAssemblyRig);
+  const atelierCubeletGeo=new THREE.BoxGeometry(.255,.255,.255);
+  const atelierCubeletMat=new THREE.MeshPhysicalMaterial({
+   color:0xffffff,metalness:.52,roughness:.24,clearcoat:.9,clearcoatRoughness:.2
+  });
+  const atelierCubelets=new THREE.InstancedMesh(atelierCubeletGeo,atelierCubeletMat,8);
+  atelierCubelets.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+  const atelierDummy=new THREE.Object3D();
+  const atelierPalette=[0xb58b4e,0x7e9d83,0xe7dfc7,0x365e4a,0xc6b17f,0x9db8a1,0xf1e8d2,0x66826b];
+  const atelierScatter=[
+   [-1.18,.72,.56],[-.85,-.84,-.52],[.52,1.12,-.46],[1.22,.62,.5],
+   [1.05,-.76,-.44],[-.48,-1.08,.52],[.82,.18,1.02],[-.9,.28,-.96]
+  ];
+  const atelierTargets=[];
+  const atelierScatterRot=[];
+  for(let i=0;i<8;i++){
+   const x=(i&1)? .145:-.145;
+   const y=(i&2)? .145:-.145;
+   const z=(i&4)? .145:-.145;
+   atelierTargets.push(new THREE.Vector3(x,y,z));
+   atelierScatterRot.push(new THREE.Vector3(.6+i*.31,1.1-i*.19,.35+i*.22));
+   atelierCubelets.setColorAt(i,new THREE.Color(atelierPalette[i]));
+   atelierDummy.position.set(atelierScatter[i][0],atelierScatter[i][1],atelierScatter[i][2]);
+   atelierDummy.rotation.set(.6+i*.31,1.1-i*.19,.35+i*.22);
+   atelierDummy.updateMatrix();
+   atelierCubelets.setMatrixAt(i,atelierDummy.matrix);
+  }
+  atelierCubelets.instanceMatrix.needsUpdate=true;
+  atelierMorphAssemblyRig.add(atelierCubelets);
+
+  const atelierOrbitNodes=[];
+  for(let i=0;i<4;i++){
+   const node=new THREE.Mesh(
+    new THREE.SphereGeometry(i===0?.052:.037,12,8),
+    i%2?new THREE.MeshStandardMaterial({color:0xd6c18f,metalness:.75,roughness:.24}):new THREE.MeshStandardMaterial({color:0x9fc7aa,metalness:.42,roughness:.3})
+   );
+   atelierMorphAssemblyRig.add(node);
+   atelierOrbitNodes.push(node);
+  }
+
   let pointerX=0,pointerY=0,targetX=0,targetY=0,down=false,lastX=0,lastY=0;canvas.addEventListener('pointermove',e=>{const r=canvas.getBoundingClientRect();pointerX=(e.clientX-r.left)/r.width-.5;pointerY=(e.clientY-r.top)/r.height-.5;if(down){targetY+=(e.clientX-lastX)*.004;targetX+=(e.clientY-lastY)*.003;}lastX=e.clientX;lastY=e.clientY;});canvas.addEventListener('pointerdown',e=>{down=true;lastX=e.clientX;lastY=e.clientY;canvas.setPointerCapture?.(e.pointerId);});canvas.addEventListener('pointerup',()=>down=false);canvas.addEventListener('pointerleave',()=>down=false);
   function resize(){const w=canvas.clientWidth||600,h=canvas.clientHeight||420;camera.aspect=w/h;camera.updateProjectionMatrix();renderer.setSize(w,h,false);}
   new ResizeObserver(resize).observe(canvas);
-  function renderLoop(now){raf=requestAnimationFrame(renderLoop);if(!rafVisible||document.hidden||document.getElementById('setupOverlay')?.classList.contains('show')||document.getElementById('examApp')?.classList.contains('active'))return;if(now-lastFrame<32)return;lastFrame=now;const time=now*.00045;root.rotation.y+=(targetY-root.rotation.y)*.04;root.rotation.x+=(targetX-root.rotation.x)*.04;root.rotation.y+=Math.sin(time*.7)*.0008;globe.rotation.y+=.0018;globe.rotation.z=Math.sin(time)*.025;compass.rotation.y=Math.sin(time*.85)*.07;particles.rotation.y+=.00055;camera.position.x+=(pointerX*.22-camera.position.x)*.015;camera.position.y+=(1.2-pointerY*.12-camera.position.y)*.015;camera.lookAt(0,-.05,0);renderer.render(scene,camera);}
+  function renderLoop(now){raf=requestAnimationFrame(renderLoop);if(!rafVisible||document.hidden||document.getElementById('setupOverlay')?.classList.contains('show')||document.getElementById('examApp')?.classList.contains('active'))return;if(now-lastFrame<32)return;lastFrame=now;const time=now*.00045;root.rotation.y+=(targetY-root.rotation.y)*.04;root.rotation.x+=(targetX-root.rotation.x)*.04;root.rotation.y+=Math.sin(time*.7)*.0008;globe.rotation.y+=.0018;globe.rotation.z=Math.sin(time)*.025;compass.rotation.y=Math.sin(time*.85)*.07;
+   // The rings rotate on independent axes, creating a layered orbital assembly.
+   atelierOrbitRingA.rotation.y=time*.42;
+   atelierOrbitRingA.rotation.z=.12+Math.sin(time*.7)*.12;
+   atelierOrbitRingB.rotation.x=.35+time*.24;
+   atelierOrbitRingB.rotation.z=.7-time*.31;
+   atelierOrbitRingC.rotation.y=-time*.58;
+   atelierOrbitRingC.rotation.x=1.45+Math.sin(time*.46)*.16;
+   // The core breathes between a smooth sphere and a softly faceted crystal.
+   for(let i=0;i<atelierMorphCorePositions.count;i++){
+    const x=atelierMorphCoreBase[i*3],y=atelierMorphCoreBase[i*3+1],z=atelierMorphCoreBase[i*3+2];
+    const len=Math.sqrt(x*x+y*y+z*z)||1,nx=x/len,ny=y/len,nz=z/len;
+    const wave=Math.sin(time*1.35+nx*4.6+ny*3.1+nz*3.8);
+    const secondary=Math.cos(time*.82+nx*2.4-ny*3.7+nz*2.1);
+    const radius=1+wave*.115+secondary*.045;
+    atelierMorphCorePositions.setXYZ(i,x*radius,y*radius,z*radius);
+   }
+   atelierMorphCorePositions.needsUpdate=true;
+   atelierMorphCoreGeo.computeVertexNormals();
+   atelierMorphCoreMat.emissiveIntensity=.2+.12*(.5+.5*Math.sin(time*1.6));
+   atelierMorphCage.rotation.set(time*.18,time*.31,-time*.14);
+   atelierMorphCage.scale.setScalar(.96+.055*Math.sin(time*1.2));
+   // Eight separate cubelets fly inward, lock into a 2×2×2 form, then release again.
+   const assembleWave=.5-.5*Math.cos(time*.56);
+   const assembly=THREE.MathUtils.smoothstep(assembleWave,.12,.88);
+   atelierAssemblyRig.rotation.set(.12+time*.13,.2+time*.24,-.08+Math.sin(time*.52)*.09);
+   for(let i=0;i<8;i++){
+    const from=atelierScatter[i],to=atelierTargets[i];
+    atelierDummy.position.set(
+     from[0]+(to.x-from[0])*assembly,
+     from[1]+(to.y-from[1])*assembly,
+     from[2]+(to.z-from[2])*assembly
+    );
+    const scatterRot=atelierScatterRot[i];
+    atelierDummy.rotation.set(
+     scatterRot.x*(1-assembly)+time*.18*assembly,
+     scatterRot.y*(1-assembly)+time*.22*assembly,
+     scatterRot.z*(1-assembly)+time*.14*assembly
+    );
+    const pulse=1+.045*Math.sin(time*1.8+i*.8);
+    atelierDummy.scale.setScalar(pulse);
+    atelierDummy.updateMatrix();
+    atelierCubelets.setMatrixAt(i,atelierDummy.matrix);
+   }
+   atelierCubelets.instanceMatrix.needsUpdate=true;
+   for(let i=0;i<atelierOrbitNodes.length;i++){
+    const a=time*(.72+i*.13)+i*Math.PI*.5;
+    const radius=.72+(i%2)*.22;
+    atelierOrbitNodes[i].position.set(Math.cos(a)*radius,Math.sin(a*1.12)*.42,Math.sin(a)*radius*.55);
+    atelierOrbitNodes[i].scale.setScalar(.85+.2*Math.sin(time*2+i));
+   }
+   particles.rotation.y+=.00055;camera.position.x+=(pointerX*.22-camera.position.x)*.015;camera.position.y+=(1.2-pointerY*.12-camera.position.y)*.015;camera.lookAt(0,-.05,0);renderer.render(scene,camera);}
   const io=new IntersectionObserver(entries=>{rafVisible=entries[0].isIntersecting;},{threshold:.01});io.observe(canvas);document.addEventListener('visibilitychange',()=>{rafVisible=!document.hidden&&canvas.getBoundingClientRect().bottom>0&&canvas.getBoundingClientRect().top<innerHeight;});raf=requestAnimationFrame(renderLoop);
   window.addEventListener('beforeunload',()=>{if(raf)cancelAnimationFrame(raf);renderer.dispose();});
  }catch(err){console.warn('3D scene fallback:',err);canvas.style.display='none';}
