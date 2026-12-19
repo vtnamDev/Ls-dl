@@ -1,7 +1,7 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "framework": null,
-  "buildCommand": "mkdir -p dist && unzip -oq study-atelier-v5-original.zip -d dist && cp index.html dist/index.html",
+  "buildCommand": "mkdir -p dist && unzip -oq study-atelier-v5-original.zip -d dist && cp index.html dist/index.html && if [ -f study-theme.mp3 ]; then mkdir -p dist/assets/audio && cp study-theme.mp3 dist/assets/audio/study-theme.mp3; fi",
   "outputDirectory": "dist",
   "cleanUrls": true,
   "headers": [
@@ -16,6 +16,15 @@
     },
     {
       "source": "/assets/(.*)\\.(jpg|jpeg|webp)",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=31536000, immutable"
+        }
+      ]
+    },
+    {
+      "source": "/assets/audio/(.*)\\.mp3",
       "headers": [
         {
           "key": "Cache-Control",
