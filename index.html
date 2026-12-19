@@ -397,7 +397,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
    <div class="form-field full" id="lessonField" style="display:none"><label for="lessonSelect">Chọn bài học</label><select id="lessonSelect"></select></div>
    <div class="form-field full"><label for="levelSelect">Mức độ đề</label><select id="levelSelect"><option value="advanced" selected>Khá – giỏi · Phân hóa rõ</option><option value="mixed">Kết hợp · Cơ bản đến vận dụng</option></select></div>
   </div>
-  <div class="lounge-audio"><div><strong>ÂM THANH PHÒNG HỌC</strong><small>Nhạc nền nguyên bản · hiệu ứng thao tác · video anime đã tắt tiếng</small></div><div class="lounge-audio-actions"><button type="button" class="audio-action" id="loungeMusicButton" aria-pressed="false" onclick="toggleMusic()">♫ MUSIC TẮT</button><button type="button" class="audio-action" id="loungeSfxButton" aria-pressed="true" onclick="toggleSfx()">✧ EFFECTS BẬT</button></div><label class="volume-row" for="volumeControl"><span>ÂM LƯỢNG</span><input id="volumeControl" type="range" min="0" max="100" value="34" oninput="setAudioVolume(this.value)"><b id="volumeLabel">34%</b></label><div class="local-track-row"><button type="button" class="audio-action" onclick="document.getElementById('localMusicFile').click()">CHỌN NHẠC RIÊNG</button><button type="button" class="audio-action" onclick="restoreAmbientMusic()">NHẠC STUDY ATELIER</button><span id="localTrackName">Dùng nhạc nền Study Atelier</span></div></div><div class="setup-summary" id="setupSummary">Đề gồm trắc nghiệm, nhận định đúng / sai và trả lời ngắn. Mỗi lựa chọn được chấm ngay và khóa lại; câu trả lời ngắn có bước đối chiếu riêng.</div>
+  <div class="lounge-audio"><div><strong>ÂM THANH PHÒNG HỌC</strong><small>Nhạc nền nguyên bản · hiệu ứng thao tác · video anime đã tắt tiếng</small></div><div class="lounge-audio-actions"><button type="button" class="audio-action" id="loungeMusicButton" aria-pressed="false" onclick="toggleMusic()">♫ MUSIC TẮT</button><button type="button" class="audio-action" id="loungeSfxButton" aria-pressed="true" onclick="toggleSfx()">✧ EFFECTS BẬT</button></div><label class="volume-row" for="volumeControl"><span>ÂM LƯỢNG</span><input id="volumeControl" type="range" min="0" max="100" value="34" oninput="setAudioVolume(this.value)"><b id="volumeLabel">34%</b></label><div class="local-track-row"><button type="button" class="audio-action" onclick="document.getElementById('localMusicFile').click()">CHỌN NHẠC RIÊNG</button><button type="button" class="audio-action" onclick="restoreAmbientMusic()">KHÔI PHỤC NHẠC REMIX</button><span id="localTrackName">KituChat Remix · nhạc nền mặc định</span></div></div><div class="setup-summary" id="setupSummary">Đề gồm trắc nghiệm, nhận định đúng / sai và trả lời ngắn. Mỗi lựa chọn được chấm ngay và khóa lại; câu trả lời ngắn có bước đối chiếu riêng.</div>
   <div class="dialog-actions"><button class="btn-quiet" onclick="closeSetup()">QUAY LẠI</button><button class="btn-dark" onclick="startExam()">TẠO ĐỀ & VÀO THI ↗</button></div>
  </div>
 </div>
@@ -994,6 +994,11 @@ if(canvas){
    window.scrollTo({top:0,behavior:'instant'});
   }catch(err){
    console.error('startExam failed:',err);
+   try{if(typeof timerId!=='undefined'&&timerId)clearInterval(timerId);}catch(_){}
+   if(examApp)examApp.classList.remove('active');
+   if(home)home.classList.remove('hidden');
+   $('resultApp')?.classList.remove('active');
+   document.body.classList.remove('exam-mode');
    if(modal){modal.classList.add('show');modal.setAttribute('aria-hidden','false');}
    document.body.style.overflow='';
    if(typeof window.notifyAtelier==='function')window.notifyAtelier(err?.message||'Không thể mở đề thi. Hãy thử lại.');
