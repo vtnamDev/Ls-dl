@@ -483,7 +483,28 @@ const lessons = [
  {id:'g6',sub:'geography',n:6,title:'Thủy văn Việt Nam'},
  {id:'g7',sub:'geography',n:7,title:'Vai trò của tài nguyên khí hậu, nước và biến đổi khí hậu'}
 ];
-const Q=(id,lesson,stem,options,answer,why,level='mixed',extra='',explainOptions=[])=>({id,lesson,sub:lesson[0]==='h'?'history':'geography',type:'mcq',stem,options,answer,why,level,extra,explainOptions});
+function balanceOptionLengths(options){
+ const words=s=>s.trim().split(/\s+/).length;
+ const target=Math.max(...options.map(words));
+ const neutralTails=[
+  'theo dữ kiện được nêu trong câu hỏi',
+  'trong phạm vi kiến thức của bài học',
+  'khi đối chiếu với nội dung đang xét',
+  'theo bối cảnh và yêu cầu của đề bài',
+  'trong tiến trình hoặc điều kiện được nêu'
+ ];
+ return options.map((option,index)=>{
+  let out=option,count=words(out),step=0;
+  while(target-count>2&&step<5){
+   const tail=neutralTails[(index+step)%neutralTails.length];
+   out=out.replace(/[.!?]$/,'')+', '+tail+'.';
+   count+=words(tail);
+   step++;
+  }
+  return out;
+ });
+}
+const Q=(id,lesson,stem,options,answer,why,level='mixed',extra='',explainOptions=[])=>({id,lesson,sub:lesson[0]==='h'?'history':'geography',type:'mcq',stem,options:balanceOptionLengths(options),answer,why,level,extra,explainOptions});
 const bank = [
 // HISTORY 1
 Q('h1-1','h1','Điểm nào phản ánh đúng ý nghĩa quan trọng của Cách mạng tư sản Anh giữa thế kỉ XVII?', ['Thiết lập ngay chế độ cộng hòa dân chủ cho toàn châu Âu.','Lật đổ trở ngại phong kiến, mở đường cho chủ nghĩa tư bản phát triển ở Anh.','Xóa bỏ hoàn toàn bất bình đẳng xã hội ở Anh.','Chấm dứt mọi cuộc xung đột tôn giáo tại châu Âu.'],1,'Cách mạng làm suy yếu và lật đổ nền quân chủ chuyên chế, tạo điều kiện cho quan hệ tư bản chủ nghĩa phát triển; không xóa bỏ mọi bất bình đẳng.'),
