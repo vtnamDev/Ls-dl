@@ -20,7 +20,7 @@ const css = String.raw`
 .sa-account-avatar{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(145deg,#dae8d4,#9eb89b);color:#31553f;font-size:11px;font-weight:900}
 .sa-bottom-nav{position:fixed;z-index:10000;left:50%;bottom:calc(12px + env(safe-area-inset-bottom));transform:translateX(-50%);width:min(690px,calc(100vw - 22px));display:grid;grid-template-columns:repeat(5,1fr);align-items:center;gap:4px;padding:9px 10px;border:1px solid rgba(255,255,255,.82);border-radius:26px;background:linear-gradient(135deg,rgba(250,252,247,.84),rgba(226,237,222,.68));backdrop-filter:blur(28px) saturate(190%);-webkit-backdrop-filter:blur(28px) saturate(190%);box-shadow:0 18px 55px rgba(38,64,46,.20),inset 0 1px rgba(255,255,255,.95)}
 .sa-bottom-nav:before{content:"";position:absolute;inset:1px 18% auto;height:1px;background:linear-gradient(90deg,transparent,rgba(255,255,255,.95),transparent)}
-.sa-nav-item{position:relative;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:7px 2px 6px;border:0;border-radius:18px;background:transparent;color:#778477;cursor:pointer;font:800 8px/1.1 inherit;letter-spacing:.04em;transition:background .2s,color .2s,transform .2s}
+.sa-nav-item{position:relative;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:7px 2px 6px;border:0;border-radius:18px;background:transparent;color:#778477;cursor:pointer;font-family:inherit;font-weight:800;font-size:8px;line-height:1.1;letter-spacing:.04em;transition:background .2s,color .2s,transform .2s}
 .sa-nav-item svg{width:19px;height:19px;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
 .sa-nav-item.active{color:#244638;background:rgba(255,255,255,.7);box-shadow:inset 0 1px rgba(255,255,255,.95),0 4px 12px rgba(39,63,47,.07)}
 .sa-nav-item:active{transform:scale(.96)}
@@ -45,7 +45,7 @@ body.sa-panel-open{overflow:hidden}
 .sa-field input,.sa-field select,.sa-field textarea{width:100%;box-sizing:border-box;border:1px solid #dce6d9;border-radius:14px;background:rgba(255,255,255,.84);color:#274638;padding:12px 13px;outline:none;font:500 13px/1.4 inherit}
 .sa-field textarea{min-height:90px;resize:vertical}
 .sa-field input:focus,.sa-field select:focus,.sa-field textarea:focus{border-color:#8eac8a;box-shadow:0 0 0 3px rgba(134,170,128,.16)}
-.sa-btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:42px;padding:11px 16px;border-radius:999px;border:1px solid #244638;background:#244638;color:#fff;font:900 9px/1 inherit;letter-spacing:.1em;cursor:pointer}
+.sa-btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:42px;padding:11px 16px;border-radius:999px;border:1px solid #244638;background:#244638;color:#fff;font-family:inherit;font-weight:900;font-size:9px;line-height:1;letter-spacing:.1em;cursor:pointer}
 .sa-btn:disabled{opacity:.5;cursor:not-allowed}
 .sa-btn.secondary{background:rgba(255,255,255,.7);border-color:#d5e0d1;color:#426047}
 .sa-btn.ghost{background:transparent;border-color:transparent;color:#647b65}
@@ -72,7 +72,7 @@ body.sa-panel-open{overflow:hidden}
 .sa-rank-name{font-size:12px;font-weight:900;color:#304b38;overflow-wrap:anywhere}
 .sa-rank-meta{margin-top:4px;font-size:9px;color:#879184}
 .sa-rank-score{font:23px/1 Georgia,serif;color:#315840;text-align:right;white-space:nowrap}
-.sa-rank-score small{display:block;margin-top:4px;font:800 8px inherit;color:#879184}
+.sa-rank-score small{display:block;margin-top:4px;font-family:inherit;font-weight:800;font-size:8px;color:#879184}
 .sa-feed-card{border:1px solid #dfe8dc;border-radius:18px;background:rgba(255,255,255,.7);padding:14px}
 .sa-feed-top{display:flex;align-items:center;gap:9px}
 .sa-feed-avatar{width:34px;height:34px;border-radius:13px;display:grid;place-items:center;background:#e2ebde;color:#426148;font:900 12px Georgia,serif;flex:none}
@@ -136,7 +136,7 @@ async function accessToken(){
 async function api(path,options={}){
   const headers={"content-type":"application/json",...(options.headers||{})};
   if(!options.public)headers.authorization="Bearer "+await accessToken();
-  const response=await fetch(API+path,{method:options.method||"GET",headers,body:options.body?JSON.stringify(options.body):undefined,cache:"no-store"});
+  let response;try{response=await fetch(API+path,{method:options.method||"GET",headers,body:options.body?JSON.stringify(options.body):undefined,cache:"no-store"});}catch(error){throw new Error("Không kết nối được máy chủ học tập. Hãy kiểm tra mạng rồi thử lại.");}
   let result={};
   try{result=await response.json();}catch{}
   if(!response.ok)throw new Error(result.error||("API lỗi "+response.status));
