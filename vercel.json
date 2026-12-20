@@ -41,5 +41,10 @@
         }
       ]
     }
-  ]
+  ],
+  "functions": {
+    "api/study.mjs": {
+      "maxDuration": 30
+    }
+  }
 }
