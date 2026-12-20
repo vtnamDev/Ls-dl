@@ -260,8 +260,11 @@ async function reportContent(userId,data) {
   return {reported:true,reviewThresholdReached:hidden};
 }
 async function blockUser(userId,data,remove=false) {
-  const target=String(data?.blockedUserId||"");
-  if(!UUID.test(target)||target===userId) throw Object.assign(new Error("Tài khoản cần chặn không hợp lệ."),{status:400});
+  const nickname=nicknameValue(data?.blockedNickname);
+  if(!nickname) throw Object.assign(new Error("Nickname cần chặn không hợp lệ."),{status:400});
+  const found=await pool.query("SELECT user_id FROM public.study_profiles WHERE nickname_normalized=lower($1)",[nickname]);
+  const target=found.rows[0]?.user_id;
+  if(!target||target===userId) throw Object.assign(new Error("Không tìm thấy tài khoản hoặc không thể tự chặn."),{status:404});
   if(remove) await pool.query("DELETE FROM public.study_user_blocks WHERE user_id=$1 AND blocked_user_id=$2",[userId,target]);
   else await pool.query("INSERT INTO public.study_user_blocks(user_id,blocked_user_id) VALUES($1,$2) ON CONFLICT DO NOTHING",[userId,target]);
   return {ok:true};
@@ -343,7 +346,7 @@ async function handle(request) {
     }
     if(path==="/api/reports"&&method==="POST") return json(await reportContent(user.id,await readBody(request)),201);
     if(path==="/api/blocks"&&method==="POST") return json(await blockUser(user.id,await readBody(request)),201);
-    if(path==="/api/blocks"&&method==="DELETE") return json(await blockUser(user.id,{blockedUserId:url.searchParams.get("userId")},true));
+    if(path==="/api/blocks"&&method==="DELETE") return json(await blockUser(user.id,{blockedNickname:url.searchParams.get("nickname")},true));
     return fail("Không tìm thấy API.",404);
   } catch(e) {
     console.error("[study-api]",e?.code||e?.name||"error",e?.message||String(e));
