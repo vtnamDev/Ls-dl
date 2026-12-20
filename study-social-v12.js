@@ -224,6 +224,7 @@ async function openAccount(){
       primary.disabled=true;
       try{
         if(authMode==="signup"){
+          if(password.length<8)throw new Error("Mật khẩu cần ít nhất 8 ký tự.");
           const nickname=panel.querySelector("#sa-new-nickname").value.trim();
           if(!/^[A-Za-z0-9_]{3,18}$/.test(nickname))throw new Error("Nickname dài 3–18 ký tự, dùng chữ, số hoặc dấu gạch dưới.");
           const r=await authClient.signUp.email({email,password,name:nickname});
@@ -476,7 +477,7 @@ function buildNav(){
   ];
   items.forEach(item=>{
     const btn=el("button","sa-nav-item"+(item[0]==="exam"?" sa-nav-primary":""));
-    btn.type="button";btn.dataset.panel=item[0];
+    btn.type="button";btn.dataset.panel=item[0];if(item[0]==="home")btn.classList.add("active");
     if(item[0]==="exam"){const orb=el("span","sa-primary-orb");orb.innerHTML=item[2];btn.append(orb,el("span","","Thi thử"));}
     else btn.innerHTML=item[2]+'<span>'+item[1]+'</span>';
     btn.addEventListener("click",()=>{
