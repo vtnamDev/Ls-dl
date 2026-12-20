@@ -385,6 +385,19 @@ function gradeWeighted(){
  }
  const score=possible?earned/possible*10:0;return{total,earned,objective:earned,possible,score,mcqCorrect,tfCorrect,tfPossible,shortCount,shortEarned,correct,wrong};
 }
+window.studyGetExamSubmission=function(){
+ if(!exam)return null;
+ const responses=exam.questions.filter(q=>q.type==='mcq'||q.type==='tf').map(q=>{
+  const value=exam.answers[q.uid];
+  return {id:q.id,type:q.type,subject:q.sub,selected:q.type==='mcq'?(Number.isInteger(value)?q.options[value]:null):(Array.isArray(value)?value:[])};
+ });
+ return {
+  subject:exam.scope||'all',
+  mode:exam.format==='mixed'||exam.format==='mcq'||exam.format==='tf'||exam.format==='short'||exam.format==='literature-paper'?exam.format:'lesson-practice',
+  durationSeconds:Math.max(0,Math.min(14400,Math.floor((Date.now()-exam.startedAt)/1000))),
+  responses:responses
+ };
+};
 window.getLessonName=lessonName;window.fillLessons=renderCatalog;window.openSetup=openSetup;window.openLesson=openLesson;window.updateSetupSummary=updateSetupSummary;window.updateFormatOptions=updateFormatOptions;window.startExam=startExam;window.scopedPick=pickScoped;window.getQuestionCounts=countsFor;window.gradeExam=gradeWeighted;
 window.finishExam=function(auto){if(examFinished)return;examFinished=true;clearInterval(timerId);closeConfirm();const scores=gradeWeighted();submittedData={scores,auto,finishedAt:Date.now()};saveScore(scores);$('examApp').classList.remove('active');$('resultApp').classList.add('active');document.body.classList.remove('exam-mode');renderResults();window.scrollTo(0,0);};
 renderCatalog();updateFormatOptions();updateSetupSummary();
