@@ -274,7 +274,9 @@ async function handle(request) {
   if(request.method==="OPTIONS") return new Response(null,{status:204,headers:CORS});
   const origin=request.headers.get("origin");
   if(origin&&origin!==ORIGIN) return fail("Origin không được phép.",403);
-  const url=new URL(request.url);
+  const requestUrl=new URL(request.url);
+  const routeValue=requestUrl.searchParams.get("path")||requestUrl.pathname;
+  const url=new URL(routeValue,"https://study-api.internal");
   const path=url.pathname.replace(/\/+$/,"")||"/";
   const method=request.method;
   try {
