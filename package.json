@@ -1,0 +1,12 @@
+{
+  "name": "study-atelier-grade8",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=20"
+  },
+  "dependencies": {
+    "jose": "^6.1.3",
+    "pg": "^8.16.3"
+  }
+}
