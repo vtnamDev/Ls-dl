@@ -307,7 +307,7 @@ function renderVerification(panel,email,password,nickname){
       const login=await authClient.signIn.email({email,password});
       if(login?.error)throw new Error(login.error.message||"Email đã xác minh. Hãy đăng nhập lại.");
       await refreshSession();
-      if(currentUser){closePanel();notify("Email đã xác minh.");if(!currentProfile){await api("/api/profile",{method:"POST",body:{nickname}});await refreshSession();}}
+      if(currentUser){closePanel();notify("Email đã xác minh.");if(!currentProfile){await api("/api/profile",{method:"POST",body:{nickname}});await refreshSession();}if(pendingAttempt)await flushPendingAttempt();}
     }catch(e){message(panel,e.message,true);}
   }));
   wrap.append(button("GỬI LẠI MÃ",async()=>{
@@ -348,7 +348,7 @@ function openLeaderboard(){
     list.innerHTML='<div class="sa-empty">Đang tải bảng xếp hạng…</div>';
     try{
       const query=new URLSearchParams({subject:subjectSelect.value,mode:modeSelect.value,period:periodSelect.value});
-      const result=await api("/api/leaderboard?"+query.toString(),{public:true});
+      const result=await api("/api/leaderboard?"+query.toString(),{public:!currentUser});
       list.replaceChildren();
       const rows=result.rows||[];
       if(!rows.length){list.append(el("div","sa-empty","Chưa có lượt thi đủ điều kiện. Hoàn thành một đề có chấm khách quan và đăng nhập để ghi tên."));}
@@ -380,6 +380,9 @@ async function openCommunity(){
       catch(e){message(panel,e.message,true);}finally{send.disabled=false;}
     });
     foot.append(counter,send);composer.append(text,foot);panel.append(composer);
+  }else if(currentUser){
+    panel.append(el("div","sa-empty","Tài khoản đã đăng nhập nhưng chưa có nickname công khai."));
+    panel.append(button("TẠO NICKNAME",()=>openAccount(),"secondary"));
   }else{
     panel.append(el("div","sa-empty","Đăng nhập và tạo nickname để đăng bài, bình luận hoặc thích bài viết."));
     panel.append(button("ĐĂNG NHẬP",()=>openAccount(),"secondary"));
@@ -413,7 +416,7 @@ async function openCommunity(){
         const report=el("button","sa-text-btn","BÁO CÁO");report.type="button";report.addEventListener("click",()=>openReport(post.id,"post"));
         actions.append(like,comments,report);
         if(currentUser&&currentProfile&&post.nickname!==currentProfile.nickname){
-          const block=el("button","sa-text-btn","CHẶN");block.type="button";block.addEventListener("click",async()=>{try{await api("/api/blocks",{method:"POST",body:{blockedUserId:post.user_id}});notify("Đã chặn tài khoản.");await loadFeed();}catch(e){notify(e.message,true);}});
+          const block=el("button","sa-text-btn","CHẶN");block.type="button";block.addEventListener("click",async()=>{try{await api("/api/blocks",{method:"POST",body:{blockedNickname:post.nickname}});notify("Đã chặn tài khoản.");await loadFeed();}catch(e){notify(e.message,true);}});
           actions.append(block);
         }
         card.append(actions);feed.append(card);
@@ -455,10 +458,19 @@ async function flushPendingAttempt(){
 function buildNav(){
   if(document.getElementById("sa-bottom-nav"))return;
   const nav=el("nav","sa-bottom-nav");nav.id="sa-bottom-nav";nav.setAttribute("aria-label","Điều hướng học tập");
+  function showHome(targetId){
+    closePanel();
+    document.getElementById("homeApp")?.classList.remove("hidden");
+    document.getElementById("examApp")?.classList.remove("active");
+    document.getElementById("resultApp")?.classList.remove("active");
+    document.body.classList.remove("exam-mode");
+    const target=document.getElementById(targetId||"home");
+    if(target)setTimeout(()=>target.scrollIntoView({behavior:"smooth",block:"start"}),70);
+  }
   const items=[
-    ["home","Trang chủ",icons.home,()=>{closePanel();document.getElementById("home")?.scrollIntoView({behavior:"smooth"});}],
-    ["subjects","Môn học",icons.subjects,()=>{closePanel();document.getElementById("subjects")?.scrollIntoView({behavior:"smooth"});}],
-    ["exam","Thi thử",icons.exam,()=>{closePanel();if(typeof window.openSetup==="function")window.openSetup("random");else document.getElementById("formats")?.scrollIntoView({behavior:"smooth"});}],
+    ["home","Trang chủ",icons.home,()=>showHome("home")],
+    ["subjects","Môn học",icons.subjects,()=>showHome("subjects")],
+    ["exam","Thi thử",icons.exam,()=>{showHome("home");setTimeout(()=>{if(typeof window.openSetup==="function")window.openSetup("random");},80);}],
     ["rank","Xếp hạng",icons.rank,openLeaderboard],
     ["community","Cộng đồng",icons.community,openCommunity]
   ];
