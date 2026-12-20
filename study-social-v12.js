@@ -1,6 +1,6 @@
 import { createAuthClient } from "https://esm.sh/@neon/auth@0.9.0";
 
-const API = "https://br-bitter-cake-biffv1f4-studyapi.compute.c-5.ap-southeast-1.aws.neon.tech";
+const API = "/api/study";
 const AUTH_URL = "https://ep-bitter-rice-bigw5lxt.neonauth.c-5.ap-southeast-1.aws.neon.tech/study_atelier/auth";
 let authClient = null;
 let currentUser = null;
