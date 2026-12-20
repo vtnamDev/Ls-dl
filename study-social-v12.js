@@ -14,9 +14,9 @@ let busy = false;
 
 try { authClient = createAuthClient(AUTH_URL); } catch (e) { console.error("Study auth init", e); }
 
-const css = '
+const css = String.raw`
 :root{--sa-glass:rgba(248,250,245,.72);--sa-deep:#244638;--sa-ink:#263b31;--sa-muted:#738174;--sa-line:rgba(255,255,255,.78);--sa-shadow:0 22px 70px rgba(36,60,45,.18)}
-.sa-account-button{display:inline-flex;align-items:center;gap:8px;border:1px solid rgba(255,255,255,.8);background:rgba(244,248,240,.68);color:#2d4f3d;border-radius:999px;padding:7px 12px 7px 7px;font:800 9px/1.1 inherit;letter-spacing:.06em;backdrop-filter:blur(18px) saturate(170%);-webkit-backdrop-filter:blur(18px) saturate(170%);box-shadow:0 5px 18px rgba(47,69,52,.08);cursor:pointer}
+.sa-account-button{display:inline-flex;align-items:center;gap:8px;border:1px solid rgba(255,255,255,.8);background:rgba(244,248,240,.68);color:#2d4f3d;border-radius:999px;padding:7px 12px 7px 7px;font-family:inherit;font-weight:800;font-size:9px;line-height:1.1;letter-spacing:.06em;backdrop-filter:blur(18px) saturate(170%);-webkit-backdrop-filter:blur(18px) saturate(170%);box-shadow:0 5px 18px rgba(47,69,52,.08);cursor:pointer}
 .sa-account-avatar{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(145deg,#dae8d4,#9eb89b);color:#31553f;font-size:11px;font-weight:900}
 .sa-bottom-nav{position:fixed;z-index:10000;left:50%;bottom:calc(12px + env(safe-area-inset-bottom));transform:translateX(-50%);width:min(690px,calc(100vw - 22px));display:grid;grid-template-columns:repeat(5,1fr);align-items:center;gap:4px;padding:9px 10px;border:1px solid rgba(255,255,255,.82);border-radius:26px;background:linear-gradient(135deg,rgba(250,252,247,.84),rgba(226,237,222,.68));backdrop-filter:blur(28px) saturate(190%);-webkit-backdrop-filter:blur(28px) saturate(190%);box-shadow:0 18px 55px rgba(38,64,46,.20),inset 0 1px rgba(255,255,255,.95)}
 .sa-bottom-nav:before{content:"";position:absolute;inset:1px 18% auto;height:1px;background:linear-gradient(90deg,transparent,rgba(255,255,255,.95),transparent)}
@@ -95,7 +95,9 @@ body.sa-panel-open{overflow:hidden}
 @media(min-width:760px){.sa-panel-backdrop{align-items:center}.sa-panel{max-height:82vh}}
 @media(max-width:520px){.sa-panel{padding:17px 15px;border-radius:25px 25px 22px 22px}.sa-form-grid{grid-template-columns:1fr}.sa-field.full{grid-column:auto}.sa-bottom-nav{bottom:calc(8px + env(safe-area-inset-bottom));padding:7px 7px}.sa-nav-item{font-size:7px}.sa-nav-primary .sa-primary-orb{width:44px;height:44px;border-radius:16px}.sa-stats-row{gap:6px}.sa-stat{padding:10px 8px}.sa-stat strong{font-size:22px}}
 @media(prefers-reduced-motion:reduce){.sa-panel{animation:none}.sa-nav-item{transition:none}}
-';
+
+.sa-toast{position:fixed;z-index:10060;left:50%;bottom:calc(105px + env(safe-area-inset-bottom));transform:translate(-50%,12px);opacity:0;pointer-events:none;max-width:min(90vw,520px);padding:12px 17px;border:1px solid rgba(255,255,255,.8);border-radius:999px;background:rgba(37,68,49,.92);color:white;box-shadow:0 10px 35px rgba(28,48,34,.25);font-size:11px;line-height:1.4;transition:opacity .2s,transform .2s;text-align:center}.sa-toast.show{opacity:1;transform:translate(-50%,0)}.sa-toast.error{background:rgba(135,64,57,.94)}
+`;
 const style = document.createElement("style");
 style.id = "study-social-liquid-v12";
 style.textContent = css;
