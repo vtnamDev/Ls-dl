@@ -1,6 +1,6 @@
 import { createAuthClient } from "https://esm.sh/@neon/auth@0.9.0";
 
-const API = "/api/study";
+const API = "/api/study?path="
 const AUTH_URL = "https://ep-bitter-rice-bigw5lxt.neonauth.c-5.ap-southeast-1.aws.neon.tech/study_atelier/auth";
 let authClient = null;
 let currentUser = null;
@@ -136,7 +136,7 @@ async function accessToken(){
 async function api(path,options={}){
   const headers={"content-type":"application/json",...(options.headers||{})};
   if(!options.public)headers.authorization="Bearer "+await accessToken();
-  let response;try{response=await fetch(API+path,{method:options.method||"GET",headers,body:options.body?JSON.stringify(options.body):undefined,cache:"no-store"});}catch(error){throw new Error("Không kết nối được máy chủ học tập. Hãy kiểm tra mạng rồi thử lại.");}
+  let response;try{response=await fetch(API+encodeURIComponent(path),{method:options.method||"GET",headers,body:options.body?JSON.stringify(options.body):undefined,cache:"no-store"});}catch(error){throw new Error("Không kết nối được máy chủ học tập. Hãy kiểm tra mạng rồi thử lại.");}
   let result={};
   try{result=await response.json();}catch{}
   if(!response.ok)throw new Error(result.error||("API lỗi "+response.status));
