@@ -11,3 +11,4 @@ else
   cp index-v6-stable.html dist/index.html
 fi
 cp multi-subject-v11.js dist/multi-subject-v11.js
+cp study-social-v12.js dist/study-social-v12.js
