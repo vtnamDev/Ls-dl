@@ -211,7 +211,7 @@ const v12MCQ=[
 ["m2-v12-02","m2","Phân tích x³−8 thành nhân tử.",["(x−2)(x²+2x+4)","(x−2)(x²−2x+4)","(x+2)(x²−2x+4)","(x−4)(x²+2x+2)"],0,"Dùng hiệu hai lập phương a³−b³=(a−b)(a²+ab+b²)."],
 ["m2-v12-03","m2","Giá trị của biểu thức x²−6x+9 tại x=−2 là bao nhiêu?",["25","1","13","−7"],0,"Biểu thức bằng (x−3)²; thay x=−2 được (−5)²=25."],
 ["m2-v12-04","m2","Phân tích 3x(x−2)−5(x−2) thành nhân tử.",["(x−2)(3x−5)","(x+2)(3x−5)","(x−2)(3x+5)","(3x−2)(x−5)"],0,"Đặt nhân tử chung (x−2)."],
-["m3-v12-01","m3","Một hình thang cân có hai góc kề một đáy lần lượt là 3x+10° và 5x−20°. Giá trị x là?",["25","20","30","35"],0,"Hai góc kề một đáy của hình thang cân bằng nhau: 3x+10=5x−20, suy ra x=15? Giải: 30=2x, x=15. Sửa đáp án đúng thành 15."],
+["m3-v12-01","m3","Một hình thang cân có hai góc kề một đáy lần lượt là 3x+10° và 5x−20°. Giá trị x là?",["15","20","30","35"],0,"Hai góc kề một đáy của hình thang cân bằng nhau: 3x+10=5x−20, suy ra 30=2x và x=15."],
 ["m3-v12-02","m3","Một hình bình hành có hai cạnh kề dài 7 cm và 11 cm. Chu vi bằng?",["36 cm","18 cm","77 cm","22 cm"],0,"Chu vi hình bình hành bằng 2(7+11)=36 cm."],
 ["m3-v12-03","m3","Hình chữ nhật có hai cạnh 6 cm và 8 cm. Độ dài mỗi đường chéo là?",["10 cm","12 cm","14 cm","7 cm"],0,"Áp dụng định lí Pythagore: căn(6²+8²)=10 cm."],
 ["m3-v12-04","m3","Một hình thoi có hai đường chéo dài 10 cm và 24 cm. Cạnh hình thoi dài bao nhiêu?",["13 cm","12 cm","17 cm","26 cm"],0,"Hai đường chéo vuông góc và cắt nhau tại trung điểm; cạnh là căn(5²+12²)=13 cm."],
