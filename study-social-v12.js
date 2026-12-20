@@ -42,7 +42,7 @@ body.sa-panel-open{overflow:hidden}
 .sa-field{display:grid;gap:6px;min-width:0}
 .sa-field.full{grid-column:1/-1}
 .sa-field label{font-size:9px;font-weight:900;letter-spacing:.1em;color:#687b68}
-.sa-field input,.sa-field select,.sa-field textarea{width:100%;box-sizing:border-box;border:1px solid #dce6d9;border-radius:14px;background:rgba(255,255,255,.84);color:#274638;padding:12px 13px;outline:none;font:500 13px/1.4 inherit}
+.sa-field input,.sa-field select,.sa-field textarea{width:100%;box-sizing:border-box;border:1px solid #dce6d9;border-radius:14px;background:rgba(255,255,255,.84);color:#274638;padding:12px 13px;outline:none;font-family:inherit;font-weight:500;font-size:13px;line-height:1.4}
 .sa-field textarea{min-height:90px;resize:vertical}
 .sa-field input:focus,.sa-field select:focus,.sa-field textarea:focus{border-color:#8eac8a;box-shadow:0 0 0 3px rgba(134,170,128,.16)}
 .sa-btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:42px;padding:11px 16px;border-radius:999px;border:1px solid #244638;background:#244638;color:#fff;font-family:inherit;font-weight:900;font-size:9px;line-height:1;letter-spacing:.1em;cursor:pointer}
@@ -84,7 +84,7 @@ body.sa-panel-open{overflow:hidden}
 .sa-empty{padding:25px 15px;border:1px dashed #d4dfd0;border-radius:18px;text-align:center;font-size:11px;line-height:1.7;color:#879485}
 .sa-rules{margin-top:14px;padding:12px 14px;background:rgba(238,244,233,.85);border-radius:14px;font-size:9px;line-height:1.65;color:#738371}
 .sa-post-compose{margin-bottom:12px;padding:14px;border:1px solid #dce6d9;border-radius:18px;background:rgba(255,255,255,.68)}
-.sa-post-compose textarea{width:100%;box-sizing:border-box;min-height:78px;border:0;outline:0;background:transparent;resize:vertical;font:12px/1.65 inherit;color:#314a37}
+.sa-post-compose textarea{width:100%;box-sizing:border-box;min-height:78px;border:0;outline:0;background:transparent;resize:vertical;font-family:inherit;font-size:12px;line-height:1.65;color:#314a37}
 .sa-post-compose textarea::placeholder{color:#9aa596}
 .sa-feed-foot{display:flex;justify-content:space-between;gap:12px;align-items:center;margin-top:8px;font-size:9px;color:#8b9887}
 .sa-tabs{display:flex;gap:7px;overflow:auto;padding-bottom:4px;margin:10px 0 14px}
